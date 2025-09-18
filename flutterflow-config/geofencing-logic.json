@@ -1,0 +1,129 @@
+{
+  "geofencingLogic": {
+    "validateGeofencing": {
+      "description": "Función no-code para validar conquista territorial",
+      "inputParameters": [
+        {
+          "name": "speedLimit",
+          "type": "double",
+          "description": "Velocidad máxima permitida (km/h)",
+          "defaultValue": 25.0
+        },
+        {
+          "name": "gpsAccuracy",
+          "type": "double",
+          "description": "Precisión GPS requerida (metros)",
+          "defaultValue": 10.0
+        },
+        {
+          "name": "currentLocation",
+          "type": "LatLng",
+          "description": "Ubicación actual del usuario"
+        },
+        {
+          "name": "previousLocation",
+          "type": "LatLng",
+          "description": "Ubicación anterior para calcular velocidad"
+        },
+        {
+          "name": "timestamp",
+          "type": "DateTime",
+          "description": "Timestamp de la ubicación actual"
+        }
+      ],
+      "validationRules": [
+        {
+          "rule": "speedValidation",
+          "condition": "calculatedSpeed <= speedLimit",
+          "errorMessage": "Velocidad excesiva detectada"
+        },
+        {
+          "rule": "accuracyValidation",
+          "condition": "locationAccuracy <= gpsAccuracy",
+          "errorMessage": "Precisión GPS insuficiente"
+        },
+        {
+          "rule": "movementValidation",
+          "condition": "distanceMoved >= minimumMovement",
+          "errorMessage": "Movimiento insuficiente detectado"
+        },
+        {
+          "rule": "timeValidation",
+          "condition": "timeDifference >= minimumTimeInterval",
+          "errorMessage": "Actualizaciones demasiado frecuentes"
+        }
+      ],
+      "polygonClosureLogic": {
+        "minimumPoints": 3,
+        "maximumPoints": 50,
+        "minimumArea": 100,
+        "maximumArea": 10000,
+        "closureThreshold": 20,
+        "selfIntersectionCheck": true
+      },
+      "conquestTriggers": [
+        {
+          "trigger": "polygonClosed",
+          "action": "calculateTerritoryArea",
+          "nextAction": "awardXP"
+        },
+        {
+          "trigger": "territoryConquered",
+          "action": "sendNotification",
+          "nextAction": "updateLeaderboard"
+        },
+        {
+          "trigger": "defenseActivated",
+          "action": "startDefenseCountdown",
+          "nextAction": "notifyNearbyUsers"
+        }
+      ],
+      "flutterFlowImplementation": {
+        "widgetType": "CustomAction",
+        "codeSnippet": "// No-code logic implementation\nif (validateSpeed(currentSpeed, speedLimit) && \n    validateAccuracy(gpsAccuracy) && \n    validateMovement(distanceMoved)) {\n  addPointToPolygon(currentLocation);\n  if (isPolygonClosed()) {\n    triggerTerritoryConquest();\n    return true;\n  }\n}\nreturn false;",
+        "dependencies": [
+          "geolocator",
+          "latlong2",
+          "polygon"
+        ]
+      }
+    },
+    "territoryStates": {
+      "neutral": {
+        "color": "#9E9E9E",
+        "conquestDifficulty": 1.0,
+        "defenseTime": 0
+      },
+      "contested": {
+        "color": "#FF9800",
+        "conquestDifficulty": 1.5,
+        "defenseTime": 300
+      },
+      "conquered": {
+        "color": "#4CAF50",
+        "conquestDifficulty": 2.0,
+        "defenseTime": 600
+      },
+      "fortified": {
+        "color": "#2196F3",
+        "conquestDifficulty": 3.0,
+        "defenseTime": 1200
+      }
+    },
+    "xpCalculation": {
+      "baseXP": 10,
+      "areaMultiplier": 0.1,
+      "difficultyMultiplier": {
+        "easy": 1.0,
+        "medium": 1.5,
+        "hard": 2.0,
+        "extreme": 3.0
+      },
+      "roleBonus": {
+        "runner": 1.2,
+        "cyclist": 1.0,
+        "walker": 1.1
+      }
+    }
+  }
+}

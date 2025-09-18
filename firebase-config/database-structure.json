@@ -1,0 +1,249 @@
+{
+  "firebaseRealtimeDatabase": {
+    "structure": {
+      "users": {
+        "{uid}": {
+          "profile": {
+            "displayName": "string",
+            "email": "string",
+            "photoURL": "string",
+            "role": "runner|cyclist|walker",
+            "level": "number",
+            "xp": "number",
+            "totalDistance": "number",
+            "totalTime": "number",
+            "joinDate": "timestamp",
+            "lastActive": "timestamp",
+            "isPremium": "boolean",
+            "premiumExpiry": "timestamp"
+          },
+          "location": {
+            "latitude": "number",
+            "longitude": "number",
+            "accuracy": "number",
+            "speed": "number",
+            "heading": "number",
+            "timestamp": "timestamp"
+          },
+          "stats": {
+            "territoriesConquered": "number",
+            "totalAreaConquered": "number",
+            "defensesWon": "number",
+            "defensesLost": "number",
+            "streakDays": "number",
+            "achievements": {
+              "{achievementId}": {
+                "unlockedAt": "timestamp",
+                "progress": "number"
+              }
+            }
+          },
+          "settings": {
+            "notifications": "boolean",
+            "locationSharing": "boolean",
+            "publicProfile": "boolean",
+            "preferredUnits": "metric|imperial"
+          }
+        }
+      },
+      "territories": {
+        "{territoryId}": {
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": "array of [longitude, latitude] pairs"
+          },
+          "properties": {
+            "name": "string",
+            "area": "number",
+            "difficulty": "easy|medium|hard|extreme",
+            "state": "neutral|contested|conquered|fortified",
+            "ownerId": "string",
+            "ownerClanId": "string",
+            "conqueredAt": "timestamp",
+            "defenseEndsAt": "timestamp",
+            "xpValue": "number"
+          },
+          "history": {
+            "{historyId}": {
+              "action": "conquered|defended|lost",
+              "userId": "string",
+              "timestamp": "timestamp",
+              "xpAwarded": "number"
+            }
+          }
+        }
+      },
+      "sessions": {
+        "{sessionId}": {
+          "userId": "string",
+          "startTime": "timestamp",
+          "endTime": "timestamp",
+          "activityType": "running|cycling|walking",
+          "route": {
+            "points": [
+              {
+                "latitude": "number",
+                "longitude": "number",
+                "timestamp": "timestamp",
+                "accuracy": "number",
+                "speed": "number"
+              }
+            ]
+          },
+          "stats": {
+            "distance": "number",
+            "duration": "number",
+            "averageSpeed": "number",
+            "maxSpeed": "number",
+            "caloriesBurned": "number",
+            "xpEarned": "number"
+          },
+          "territoriesAffected": [
+            {
+              "territoryId": "string",
+              "action": "conquered|defended",
+              "xpAwarded": "number"
+            }
+          ]
+        }
+      },
+      "clans": {
+        "{clanId}": {
+          "info": {
+            "name": "string",
+            "description": "string",
+            "logoURL": "string",
+            "createdAt": "timestamp",
+            "leaderId": "string",
+            "memberCount": "number",
+            "totalXP": "number",
+            "isPublic": "boolean"
+          },
+          "members": {
+            "{userId}": {
+              "role": "leader|officer|member",
+              "joinedAt": "timestamp",
+              "contributedXP": "number"
+            }
+          },
+          "messages": {
+            "{messageId}": {
+              "senderId": "string",
+              "senderName": "string",
+              "message": "string",
+              "timestamp": "timestamp",
+              "type": "text|image|location|achievement"
+            }
+          },
+          "territories": {
+            "{territoryId}": {
+              "conqueredBy": "string",
+              "conqueredAt": "timestamp",
+              "defenseAssignedTo": "string"
+            }
+          }
+        }
+      },
+      "leaderboards": {
+        "global": {
+          "daily": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          },
+          "weekly": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          },
+          "monthly": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          }
+        },
+        "byRole": {
+          "runners": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          },
+          "cyclists": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          },
+          "walkers": {
+            "{userId}": {
+              "displayName": "string",
+              "xp": "number",
+              "rank": "number"
+            }
+          }
+        }
+      },
+      "islands": {
+        "{islandId}": {
+          "name": "string",
+          "description": "string",
+          "unlockThreshold": "number",
+          "currentActiveUsers": "number",
+          "isUnlocked": "boolean",
+          "unlockedAt": "timestamp",
+          "bounds": {
+            "north": "number",
+            "south": "number",
+            "east": "number",
+            "west": "number"
+          },
+          "territories": [
+            "territoryId1",
+            "territoryId2"
+          ]
+        }
+      }
+    },
+    "securityRules": {
+      "rules": {
+        "users": {
+          "{uid}": {
+            ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('settings').child('publicProfile').val() == true)",
+            ".write": "auth != null && auth.uid == $uid"
+          }
+        },
+        "territories": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "sessions": {
+          "{sessionId}": {
+            ".read": "auth != null && auth.uid == data.child('userId').val()",
+            ".write": "auth != null && auth.uid == data.child('userId').val()"
+          }
+        },
+        "clans": {
+          "{clanId}": {
+            ".read": "auth != null",
+            "messages": {
+              ".write": "auth != null && root.child('clans').child($clanId).child('members').child(auth.uid).exists()"
+            }
+          }
+        },
+        "leaderboards": {
+          ".read": "auth != null",
+          ".write": false
+        }
+      }
+    }
+  }
+}

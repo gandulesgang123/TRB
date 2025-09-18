@@ -1,0 +1,320 @@
+# GitHub Actions Workflow for TRB
+# Complementary to Codemagic for code quality and validation
+
+name: TRB Quality Assurance
+
+on:
+  push:
+    branches: [ main, develop, staging ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 6 * * *'  # Daily at 6 AM
+
+env:
+  FLUTTER_VERSION: '3.16.0'
+  JAVA_VERSION: '17'
+
+jobs:
+  code-quality:
+    name: Code Quality Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Verify formatting
+      run: dart format --output=none --set-exit-if-changed .
+      
+    - name: Analyze code
+      run: flutter analyze --fatal-infos
+      
+    - name: Check for unused dependencies
+      run: |
+        dart pub global activate dependency_validator
+        dart pub global run dependency_validator
+        
+    - name: Security audit
+      run: |
+        dart pub deps --json > deps.json
+        # Check for known vulnerabilities
+        dart pub audit
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Run unit tests
+      run: flutter test --coverage --reporter=github
+      
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: coverage/lcov.info
+        flags: unittests
+        name: codecov-umbrella
+
+  widget-tests:
+    name: Widget Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Run widget tests
+      run: flutter test test/widget_test/
+      
+    - name: Generate widget test report
+      run: |
+        flutter test --reporter=json test/widget_test/ > widget_test_results.json
+        
+    - name: Upload widget test results
+      uses: actions/upload-artifact@v3
+      with:
+        name: widget-test-results
+        path: widget_test_results.json
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        device: ['iPhone 15', 'Pixel 7']
+        
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Setup iOS Simulator
+      if: matrix.device == 'iPhone 15'
+      run: |
+        xcrun simctl create test-iphone com.apple.CoreSimulator.SimDeviceType.iPhone-15 com.apple.CoreSimulator.SimRuntime.iOS-17-0
+        xcrun simctl boot test-iphone
+        
+    - name: Setup Android Emulator
+      if: matrix.device == 'Pixel 7'
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 33
+        target: google_apis
+        arch: x86_64
+        profile: pixel_7
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Run integration tests
+      run: flutter test integration_test/
+      
+    - name: Upload integration test results
+      uses: actions/upload-artifact@v3
+      with:
+        name: integration-test-results-${{ matrix.device }}
+        path: integration_test/results/
+
+  performance-tests:
+    name: Performance Tests
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Run performance tests
+      run: |
+        flutter drive --target=test_driver/performance_test.dart --profile
+        
+    - name: Analyze performance metrics
+      run: |
+        dart run test_driver/performance_analyzer.dart
+        
+    - name: Upload performance results
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-results
+        path: performance_results/
+
+  accessibility-tests:
+    name: Accessibility Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Run accessibility tests
+      run: flutter test test/accessibility_test/
+      
+    - name: Generate accessibility report
+      run: |
+        dart run test/accessibility_test/generate_report.dart
+
+  flutterflow-validation:
+    name: FlutterFlow Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Validate FlutterFlow configuration
+      run: |
+        # Validate FlutterFlow project structure
+        if [ ! -f "flutterflow-config/app-structure.json" ]; then
+          echo "FlutterFlow configuration missing"
+          exit 1
+        fi
+        
+        # Validate required assets
+        if [ ! -d "assets/images" ]; then
+          echo "Assets directory missing"
+          exit 1
+        fi
+        
+        # Validate API configurations
+        find api-integrations/ -name "*.json" -exec echo "Validating {}" \; -exec cat {} | jq . \;
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Run security scan
+      uses: securecodewarrior/github-action-add-sarif@v1
+      with:
+        sarif-file: 'security-scan-results.sarif'
+        
+    - name: Check for secrets
+      uses: trufflesecurity/trufflehog@main
+      with:
+        path: ./
+        base: main
+        head: HEAD
+
+  build-validation:
+    name: Build Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        cache: true
+        
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Build APK (Debug)
+      run: flutter build apk --debug
+      
+    - name: Validate APK size
+      run: |
+        APK_SIZE=$(stat -c%s "build/app/outputs/flutter-apk/app-debug.apk")
+        MAX_SIZE=$((50 * 1024 * 1024))  # 50MB
+        if [ $APK_SIZE -gt $MAX_SIZE ]; then
+          echo "APK size ($APK_SIZE bytes) exceeds maximum ($MAX_SIZE bytes)"
+          exit 1
+        fi
+        echo "APK size: $APK_SIZE bytes (OK)"
+
+  notify-results:
+    name: Notify Results
+    runs-on: ubuntu-latest
+    needs: [code-quality, unit-tests, widget-tests, integration-tests, performance-tests]
+    if: always()
+    
+    steps:
+    - name: Notify Slack
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#trb-development'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+
+# Workflow dispatch for manual testing
+  manual-test:
+    name: Manual Test Trigger
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        
+    - name: Run custom test suite
+      run: |
+        flutter pub get
+        flutter test --tags=manual
+        flutter drive --target=test_driver/manual_test.dart

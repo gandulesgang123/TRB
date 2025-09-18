@@ -1,0 +1,216 @@
+{
+  "riveAnimations": {
+    "source": "Rive Community",
+    "license": "Free for commercial use",
+    "animations": {
+      "badges": {
+        "conquestBadge": {
+          "file": "conquest_badge.riv",
+          "description": "Animación de badge cuando se conquista territorio",
+          "duration": "2s",
+          "triggers": ["territory_conquered"],
+          "states": ["idle", "earned", "celebration"],
+          "inputs": [
+            {
+              "name": "xpAmount",
+              "type": "number",
+              "description": "Cantidad de XP ganados"
+            }
+          ]
+        },
+        "levelUpBadge": {
+          "file": "level_up.riv",
+          "description": "Animación de subida de nivel",
+          "duration": "3s",
+          "triggers": ["level_up"],
+          "states": ["idle", "leveling", "celebration"],
+          "inputs": [
+            {
+              "name": "newLevel",
+              "type": "number",
+              "description": "Nuevo nivel alcanzado"
+            }
+          ]
+        },
+        "achievementBadge": {
+          "file": "achievement_unlock.riv",
+          "description": "Animación de logro desbloqueado",
+          "duration": "2.5s",
+          "triggers": ["achievement_unlocked"],
+          "states": ["locked", "unlocking", "unlocked"],
+          "inputs": [
+            {
+              "name": "achievementType",
+              "type": "string",
+              "description": "Tipo de logro desbloqueado"
+            }
+          ]
+        }
+      },
+      "progressBars": {
+        "xpProgressBar": {
+          "file": "xp_progress.riv",
+          "description": "Barra de progreso de XP animada",
+          "duration": "1s",
+          "triggers": ["xp_gained"],
+          "states": ["idle", "filling", "complete"],
+          "inputs": [
+            {
+              "name": "currentXP",
+              "type": "number",
+              "description": "XP actual"
+            },
+            {
+              "name": "maxXP",
+              "type": "number",
+              "description": "XP máximo para el nivel"
+            }
+          ]
+        },
+        "defenseTimer": {
+          "file": "defense_countdown.riv",
+          "description": "Temporizador de defensa territorial",
+          "duration": "variable",
+          "triggers": ["defense_started"],
+          "states": ["idle", "counting", "expired"],
+          "inputs": [
+            {
+              "name": "remainingTime",
+              "type": "number",
+              "description": "Tiempo restante en segundos"
+            }
+          ]
+        }
+      },
+      "effects": {
+        "confetti": {
+          "file": "confetti_celebration.riv",
+          "description": "Efecto de confeti para celebraciones",
+          "duration": "3s",
+          "triggers": ["major_achievement", "island_unlocked"],
+          "states": ["idle", "exploding", "falling"],
+          "inputs": [
+            {
+              "name": "intensity",
+              "type": "number",
+              "description": "Intensidad del efecto (1-10)"
+            }
+          ]
+        },
+        "territoryPulse": {
+          "file": "territory_pulse.riv",
+          "description": "Efecto de pulso en territorios conquistados",
+          "duration": "loop",
+          "triggers": ["territory_active"],
+          "states": ["idle", "pulsing"],
+          "inputs": [
+            {
+              "name": "pulseColor",
+              "type": "color",
+              "description": "Color del pulso"
+            }
+          ]
+        },
+        "mapTransition": {
+          "file": "map_transition.riv",
+          "description": "Transición suave entre vistas del mapa",
+          "duration": "0.5s",
+          "triggers": ["map_zoom", "map_pan"],
+          "states": ["idle", "transitioning"],
+          "inputs": [
+            {
+              "name": "transitionType",
+              "type": "string",
+              "description": "Tipo de transición (zoom_in, zoom_out, pan)"
+            }
+          ]
+        }
+      },
+      "characters": {
+        "runnerAvatar": {
+          "file": "runner_character.riv",
+          "description": "Avatar animado del corredor",
+          "duration": "loop",
+          "triggers": ["user_moving", "user_idle"],
+          "states": ["idle", "walking", "running", "celebrating"],
+          "inputs": [
+            {
+              "name": "speed",
+              "type": "number",
+              "description": "Velocidad del usuario (km/h)"
+            },
+            {
+              "name": "mood",
+              "type": "string",
+              "description": "Estado de ánimo (happy, tired, excited)"
+            }
+          ]
+        },
+        "cyclistAvatar": {
+          "file": "cyclist_character.riv",
+          "description": "Avatar animado del ciclista",
+          "duration": "loop",
+          "triggers": ["user_moving", "user_idle"],
+          "states": ["idle", "cycling_slow", "cycling_fast", "celebrating"],
+          "inputs": [
+            {
+              "name": "speed",
+              "type": "number",
+              "description": "Velocidad del usuario (km/h)"
+            }
+          ]
+        }
+      }
+    },
+    "flutterFlowIntegration": {
+      "plugin": "rive",
+      "customActions": [
+        {
+          "name": "playConquestAnimation",
+          "description": "Reproduce animación de conquista",
+          "parameters": [
+            "xpAmount: int",
+            "territoryName: String"
+          ],
+          "riveFile": "conquest_badge.riv",
+          "trigger": "territory_conquered"
+        },
+        {
+          "name": "updateXPProgress",
+          "description": "Actualiza barra de progreso de XP",
+          "parameters": [
+            "currentXP: int",
+            "maxXP: int"
+          ],
+          "riveFile": "xp_progress.riv",
+          "trigger": "xp_gained"
+        },
+        {
+          "name": "startDefenseCountdown",
+          "description": "Inicia animación de countdown de defensa",
+          "parameters": [
+            "remainingSeconds: int"
+          ],
+          "riveFile": "defense_countdown.riv",
+          "trigger": "defense_started"
+        },
+        {
+          "name": "celebrateIslandUnlock",
+          "description": "Celebra desbloqueo de isla",
+          "parameters": [
+            "islandName: String"
+          ],
+          "riveFile": "confetti_celebration.riv",
+          "trigger": "island_unlocked"
+        }
+      ]
+    },
+    "performanceOptimization": {
+      "lazyLoading": true,
+      "caching": true,
+      "compressionLevel": "high",
+      "maxConcurrentAnimations": 3,
+      "memoryManagement": "automatic"
+    }
+  }
+}

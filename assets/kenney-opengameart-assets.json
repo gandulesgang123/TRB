@@ -1,0 +1,329 @@
+{
+  "gameAssets": {
+    "sources": {
+      "kenney": {
+        "website": "https://kenney.nl",
+        "license": "CC0 (Public Domain)",
+        "packs": [
+          "UI Pack",
+          "Game Icons",
+          "Platformer Pack",
+          "Sports Pack"
+        ]
+      },
+      "openGameArt": {
+        "website": "https://opengameart.org",
+        "license": "Various (CC0, CC-BY, CC-BY-SA)",
+        "searchTags": ["running", "cycling", "maps", "UI", "icons"]
+      }
+    },
+    "sprites": {
+      "userIcons": {
+        "runner": {
+          "file": "runner_icon.png",
+          "size": "64x64",
+          "source": "Kenney Sports Pack",
+          "variants": ["idle", "running", "celebrating"]
+        },
+        "cyclist": {
+          "file": "cyclist_icon.png",
+          "size": "64x64",
+          "source": "Kenney Sports Pack",
+          "variants": ["idle", "cycling", "celebrating"]
+        },
+        "walker": {
+          "file": "walker_icon.png",
+          "size": "64x64",
+          "source": "Custom/OpenGameArt",
+          "variants": ["idle", "walking", "celebrating"]
+        }
+      },
+      "territoryIcons": {
+        "neutral": {
+          "file": "territory_neutral.png",
+          "size": "32x32",
+          "source": "Kenney Game Icons",
+          "color": "#9E9E9E"
+        },
+        "conquered": {
+          "file": "territory_conquered.png",
+          "size": "32x32",
+          "source": "Kenney Game Icons",
+          "color": "#4CAF50"
+        },
+        "contested": {
+          "file": "territory_contested.png",
+          "size": "32x32",
+          "source": "Kenney Game Icons",
+          "color": "#FF9800"
+        },
+        "fortified": {
+          "file": "territory_fortified.png",
+          "size": "32x32",
+          "source": "Kenney Game Icons",
+          "color": "#2196F3"
+        }
+      },
+      "uiElements": {
+        "buttons": {
+          "primary": {
+            "file": "button_primary.9.png",
+            "size": "variable",
+            "source": "Kenney UI Pack",
+            "states": ["normal", "pressed", "disabled"]
+          },
+          "secondary": {
+            "file": "button_secondary.9.png",
+            "size": "variable",
+            "source": "Kenney UI Pack",
+            "states": ["normal", "pressed", "disabled"]
+          }
+        },
+        "panels": {
+          "statCard": {
+            "file": "panel_stat.9.png",
+            "size": "variable",
+            "source": "Kenney UI Pack"
+          },
+          "leaderboard": {
+            "file": "panel_leaderboard.9.png",
+            "size": "variable",
+            "source": "Kenney UI Pack"
+          }
+        },
+        "progressBars": {
+          "xp": {
+            "background": "progress_bg.9.png",
+            "fill": "progress_fill.9.png",
+            "source": "Kenney UI Pack"
+          },
+          "health": {
+            "background": "health_bg.9.png",
+            "fill": "health_fill.9.png",
+            "source": "Kenney UI Pack"
+          }
+        }
+      },
+      "achievements": {
+        "badges": {
+          "firstConquest": {
+            "file": "badge_first_conquest.png",
+            "size": "128x128",
+            "source": "Kenney Game Icons",
+            "description": "Primera conquista territorial"
+          },
+          "speedDemon": {
+            "file": "badge_speed.png",
+            "size": "128x128",
+            "source": "Kenney Game Icons",
+            "description": "Velocidad máxima alcanzada"
+          },
+          "territoryMaster": {
+            "file": "badge_master.png",
+            "size": "128x128",
+            "source": "Kenney Game Icons",
+            "description": "100 territorios conquistados"
+          },
+          "clanLeader": {
+            "file": "badge_leader.png",
+            "size": "128x128",
+            "source": "Kenney Game Icons",
+            "description": "Líder de clan exitoso"
+          }
+        },
+        "trophies": {
+          "bronze": {
+            "file": "trophy_bronze.png",
+            "size": "64x64",
+            "source": "Kenney Game Icons"
+          },
+          "silver": {
+            "file": "trophy_silver.png",
+            "size": "64x64",
+            "source": "Kenney Game Icons"
+          },
+          "gold": {
+            "file": "trophy_gold.png",
+            "size": "64x64",
+            "source": "Kenney Game Icons"
+          }
+        }
+      }
+    },
+    "sounds": {
+      "ui": {
+        "buttonClick": {
+          "file": "button_click.wav",
+          "duration": "0.1s",
+          "source": "OpenGameArt",
+          "license": "CC0"
+        },
+        "notification": {
+          "file": "notification.wav",
+          "duration": "0.5s",
+          "source": "OpenGameArt",
+          "license": "CC0"
+        }
+      },
+      "gameplay": {
+        "territoryConquered": {
+          "file": "conquest_success.wav",
+          "duration": "1.2s",
+          "source": "OpenGameArt",
+          "license": "CC-BY"
+        },
+        "defenseAlert": {
+          "file": "alert_defense.wav",
+          "duration": "0.8s",
+          "source": "OpenGameArt",
+          "license": "CC0"
+        },
+        "levelUp": {
+          "file": "level_up.wav",
+          "duration": "2.0s",
+          "source": "OpenGameArt",
+          "license": "CC0"
+        },
+        "achievementUnlocked": {
+          "file": "achievement.wav",
+          "duration": "1.5s",
+          "source": "OpenGameArt",
+          "license": "CC-BY"
+        }
+      },
+      "ambient": {
+        "mapBackground": {
+          "file": "ambient_map.ogg",
+          "duration": "loop",
+          "source": "OpenGameArt",
+          "license": "CC-BY-SA",
+          "volume": 0.3
+        }
+      }
+    },
+    "flutterFlowIntegration": {
+      "assetManagement": {
+        "folder": "assets/images/",
+        "soundFolder": "assets/sounds/",
+        "optimization": {
+          "imageCompression": "high",
+          "soundCompression": "medium",
+          "lazyLoading": true
+        }
+      },
+      "customActions": [
+        {
+          "name": "playConquestSound",
+          "description": "Reproduce sonido de conquista",
+          "parameters": ["volume: double"],
+          "soundFile": "conquest_success.wav"
+        },
+        {
+          "name": "showAchievementBadge",
+          "description": "Muestra badge de logro",
+          "parameters": [
+            "achievementType: String",
+            "animationDuration: int"
+          ],
+          "imageFile": "badge_{achievementType}.png"
+        },
+        {
+          "name": "updateUserAvatar",
+          "description": "Actualiza avatar según rol",
+          "parameters": [
+            "userRole: String",
+            "state: String"
+          ],
+          "imageFile": "{userRole}_icon.png"
+        }
+      ]
+    },
+    "gamificationLogic": {
+      "xpSystem": {
+        "awardXP": {
+          "description": "Función no-code para otorgar XP",
+          "formula": "baseXP + (areaSize * areaMultiplier) * roleBonus * difficultyMultiplier",
+          "parameters": {
+            "baseXP": 10,
+            "areaMultiplier": 0.1,
+            "roleBonus": {
+              "runner": 1.2,
+              "cyclist": 1.0,
+              "walker": 1.1
+            },
+            "difficultyMultiplier": {
+              "easy": 1.0,
+              "medium": 1.5,
+              "hard": 2.0,
+              "extreme": 3.0
+            }
+          },
+          "flutterFlowImplementation": {
+            "customAction": "calculateAndAwardXP",
+            "returnType": "int",
+            "sideEffects": [
+              "updateUserXP",
+              "checkLevelUp",
+              "updateLeaderboard"
+            ]
+          }
+        }
+      },
+      "islandUnlockSystem": {
+        "unlockIsland": {
+          "description": "Función no-code para desbloquear islas",
+          "logic": "if (activeUsers >= threshold) unlock(nextIsland)",
+          "parameters": {
+            "nextIslandId": "String",
+            "activeUsersThreshold": "int"
+          },
+          "flutterFlowImplementation": {
+            "customAction": "checkAndUnlockIsland",
+            "returnType": "bool",
+            "sideEffects": [
+              "updateIslandStatus",
+              "sendGlobalNotification",
+              "unlockNewTerritories"
+            ]
+          }
+        }
+      },
+      "achievementSystem": {
+        "achievements": [
+          {
+            "id": "first_conquest",
+            "name": "Primer Conquistador",
+            "description": "Conquista tu primer territorio",
+            "condition": "territoriesConquered >= 1",
+            "xpReward": 50,
+            "badge": "badge_first_conquest.png"
+          },
+          {
+            "id": "speed_demon",
+            "name": "Demonio de la Velocidad",
+            "description": "Alcanza 20 km/h corriendo",
+            "condition": "maxSpeed >= 20 && role == 'runner'",
+            "xpReward": 100,
+            "badge": "badge_speed.png"
+          },
+          {
+            "id": "territory_master",
+            "name": "Maestro Territorial",
+            "description": "Conquista 100 territorios",
+            "condition": "territoriesConquered >= 100",
+            "xpReward": 1000,
+            "badge": "badge_master.png"
+          },
+          {
+            "id": "clan_founder",
+            "name": "Fundador de Clan",
+            "description": "Crea un clan con 10+ miembros",
+            "condition": "clanRole == 'leader' && clanMembers >= 10",
+            "xpReward": 500,
+            "badge": "badge_leader.png"
+          }
+        ]
+      }
+    }
+  }
+}

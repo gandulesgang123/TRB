@@ -1,0 +1,291 @@
+{
+  "revenueCatIntegration": {
+    "service": "RevenueCat",
+    "plan": "Free Tier",
+    "limits": {
+      "monthlyTrackedRevenue": "$10,000",
+      "monthlyActiveUsers": "unlimited"
+    },
+    "configuration": {
+      "publicApiKey": "YOUR_REVENUECAT_PUBLIC_API_KEY",
+      "appleAppStoreKey": "YOUR_APPLE_APP_STORE_KEY",
+      "googlePlayKey": "YOUR_GOOGLE_PLAY_KEY",
+      "appUserId": "firebase_uid"
+    },
+    "products": {
+      "premiumPass": {
+        "identifier": "trb_premium_monthly",
+        "type": "subscription",
+        "price": "€4.99",
+        "period": "monthly",
+        "trialPeriod": "7 days",
+        "description": "Acceso premium a TRB con beneficios exclusivos"
+      },
+      "premiumPassYearly": {
+        "identifier": "trb_premium_yearly",
+        "type": "subscription",
+        "price": "€49.99",
+        "period": "yearly",
+        "trialPeriod": "7 days",
+        "description": "Acceso premium anual con 2 meses gratis",
+        "discount": "17%"
+      },
+      "territoryBoost": {
+        "identifier": "trb_territory_boost",
+        "type": "consumable",
+        "price": "€0.99",
+        "description": "Duplica XP de conquistas por 24 horas"
+      },
+      "clanSlots": {
+        "identifier": "trb_clan_slots_10",
+        "type": "non_consumable",
+        "price": "€2.99",
+        "description": "Aumenta límite de clan a 50 miembros"
+      }
+    },
+    "entitlements": {
+      "premium": {
+        "identifier": "premium_access",
+        "products": ["trb_premium_monthly", "trb_premium_yearly"],
+        "benefits": [
+          "unlimited_territories",
+          "premium_islands_access",
+          "advanced_statistics",
+          "priority_support",
+          "exclusive_badges",
+          "ad_free_experience",
+          "clan_management_tools",
+          "export_data"
+        ]
+      },
+      "territory_boost": {
+        "identifier": "territory_boost_active",
+        "products": ["trb_territory_boost"],
+        "benefits": [
+          "double_xp_conquest",
+          "faster_defense_cooldown"
+        ]
+      },
+      "extended_clan": {
+        "identifier": "extended_clan_access",
+        "products": ["trb_clan_slots_10"],
+        "benefits": [
+          "clan_size_50",
+          "clan_analytics",
+          "custom_clan_badges"
+        ]
+      }
+    },
+    "flutterFlowIntegration": {
+      "plugin": "purchases_flutter",
+      "initialization": {
+        "code": "await Purchases.configure(PurchasesConfiguration('YOUR_REVENUECAT_API_KEY'));",
+        "userIdentification": "await Purchases.logIn(firebaseUser.uid);"
+      },
+      "customActions": [
+        {
+          "name": "purchasePremium",
+          "description": "Inicia compra de suscripción premium",
+          "parameters": [
+            "productId: String"
+          ],
+          "returnType": "PurchaseResult",
+          "implementation": {
+            "code": "final offerings = await Purchases.getOfferings(); final package = offerings.current?.getPackage(productId); if (package != null) { final purchaserInfo = await Purchases.purchasePackage(package); return PurchaseResult.success(purchaserInfo); } return PurchaseResult.error('Product not found');"
+          }
+        },
+        {
+          "name": "restorePurchases",
+          "description": "Restaura compras del usuario",
+          "parameters": [],
+          "returnType": "RestoreResult",
+          "implementation": {
+            "code": "final purchaserInfo = await Purchases.restorePurchases(); return RestoreResult(purchaserInfo);"
+          }
+        },
+        {
+          "name": "checkPremiumStatus",
+          "description": "Verifica estado premium del usuario",
+          "parameters": [],
+          "returnType": "bool",
+          "implementation": {
+            "code": "final purchaserInfo = await Purchases.getPurchaserInfo(); return purchaserInfo.entitlements.active.containsKey('premium_access');"
+          }
+        },
+        {
+          "name": "getPremiumBenefits",
+          "description": "Obtiene beneficios premium activos",
+          "parameters": [],
+          "returnType": "List<String>",
+          "implementation": {
+            "code": "final purchaserInfo = await Purchases.getPurchaserInfo(); List<String> benefits = []; for (final entitlement in purchaserInfo.entitlements.active.values) { benefits.addAll(getBenefitsForEntitlement(entitlement.identifier)); } return benefits;"
+          }
+        }
+      ]
+    },
+    "premiumFeatures": {
+      "unlimitedTerritories": {
+        "description": "Sin límite de territorios conquistables simultáneamente",
+        "freeLimit": 5,
+        "premiumLimit": "unlimited"
+      },
+      "premiumIslandsAccess": {
+        "description": "Acceso exclusivo a islas premium",
+        "islands": [
+          "golden_island",
+          "crystal_peaks",
+          "shadow_realm"
+        ]
+      },
+      "advancedStatistics": {
+        "description": "Estadísticas detalladas y análisis",
+        "features": [
+          "heat_maps",
+          "performance_trends",
+          "comparative_analysis",
+          "export_reports"
+        ]
+      },
+      "prioritySupport": {
+        "description": "Soporte técnico prioritario",
+        "responseTime": "< 24 hours",
+        "channels": ["email", "in_app_chat"]
+      },
+      "exclusiveBadges": {
+        "description": "Badges y logros exclusivos para premium",
+        "badges": [
+          "premium_founder",
+          "golden_conqueror",
+          "territory_legend"
+        ]
+      },
+      "adFreeExperience": {
+        "description": "Experiencia sin publicidad",
+        "removedAds": [
+          "banner_ads",
+          "interstitial_ads",
+          "reward_video_ads"
+        ]
+      },
+      "clanManagementTools": {
+        "description": "Herramientas avanzadas de gestión de clan",
+        "features": [
+          "member_analytics",
+          "custom_roles",
+          "clan_events",
+          "territory_assignments"
+        ]
+      }
+    },
+    "paywall": {
+      "triggers": [
+        {
+          "event": "territory_limit_reached",
+          "message": "¡Has alcanzado el límite de territorios! Hazte Premium para conquistar sin límites.",
+          "cta": "Obtener Premium"
+        },
+        {
+          "event": "premium_island_access",
+          "message": "Esta isla es exclusiva para usuarios Premium. ¡Desbloquea aventuras épicas!",
+          "cta": "Desbloquear Ahora"
+        },
+        {
+          "event": "advanced_stats_request",
+          "message": "Las estadísticas avanzadas están disponibles con Premium. ¡Analiza tu rendimiento!",
+          "cta": "Ver Estadísticas"
+        }
+      ],
+      "design": {
+        "template": "premium_benefits_showcase",
+        "colors": {
+          "primary": "#FFD700",
+          "secondary": "#0033A0",
+          "background": "#FFFFFF"
+        },
+        "animations": {
+          "entrance": "slide_up",
+          "benefits": "fade_in_sequence",
+          "cta": "pulse"
+        }
+      }
+    },
+    "analytics": {
+      "events": [
+        "paywall_shown",
+        "paywall_dismissed",
+        "purchase_started",
+        "purchase_completed",
+        "purchase_failed",
+        "subscription_renewed",
+        "subscription_cancelled",
+        "trial_started",
+        "trial_converted"
+      ],
+      "cohortAnalysis": {
+        "enabled": true,
+        "periods": ["7d", "30d", "90d"],
+        "metrics": ["retention", "ltv", "conversion"]
+      }
+    },
+    "promotions": {
+      "welcomeOffer": {
+        "trigger": "first_app_launch",
+        "delay": "24 hours",
+        "discount": "50%",
+        "duration": "48 hours",
+        "message": "¡Bienvenido a TRB! Obtén Premium con 50% de descuento por tiempo limitado."
+      },
+      "territoryMasterOffer": {
+        "trigger": "10_territories_conquered",
+        "discount": "30%",
+        "duration": "72 hours",
+        "message": "¡Eres un maestro conquistador! Desbloquea Premium con 30% de descuento."
+      },
+      "winBackOffer": {
+        "trigger": "subscription_cancelled",
+        "delay": "7 days",
+        "discount": "25%",
+        "duration": "5 days",
+        "message": "Te extrañamos. Regresa con 25% de descuento en Premium."
+      }
+    },
+    "testing": {
+      "sandboxTesting": {
+        "enabled": true,
+        "testUsers": [
+          "test@trb.com",
+          "premium@trb.com"
+        ]
+      },
+      "abTesting": {
+        "paywallVariants": [
+          "benefits_focused",
+          "urgency_focused",
+          "social_proof_focused"
+        ],
+        "pricingTests": [
+          "€4.99_monthly",
+          "€3.99_monthly",
+          "€5.99_monthly"
+        ]
+      }
+    },
+    "compliance": {
+      "gdpr": {
+        "dataProcessing": "subscription_management",
+        "legalBasis": "contract_performance",
+        "retentionPeriod": "subscription_duration + 7_years"
+      },
+      "appStore": {
+        "autoRenewableSubscriptions": true,
+        "familySharing": true,
+        "subscriptionGroups": ["premium_access"]
+      },
+      "googlePlay": {
+        "subscriptionOffers": true,
+        "gracePeriod": "3 days",
+        "accountHold": "30 days"
+      }
+    }
+  }
+}

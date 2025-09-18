@@ -1,0 +1,129 @@
+{
+  "firebaseConfiguration": {
+    "projectId": "territorio-runner-bikers",
+    "services": {
+      "authentication": {
+        "enabled": true,
+        "providers": [
+          "email",
+          "google",
+          "apple",
+          "anonymous"
+        ],
+        "settings": {
+          "emailVerification": true,
+          "passwordReset": true,
+          "multiFactorAuth": false
+        }
+      },
+      "realtimeDatabase": {
+        "enabled": true,
+        "region": "europe-west1",
+        "rules": "database-structure.json",
+        "backupEnabled": true
+      },
+      "cloudFunctions": {
+        "enabled": true,
+        "region": "europe-west1",
+        "runtime": "nodejs18",
+        "functions": [
+          "onLocationUpdate",
+          "onPolygonClose",
+          "onDefenseCountdown",
+          "updateLeaderboards",
+          "checkIslandUnlock"
+        ]
+      },
+      "analytics": {
+        "enabled": true,
+        "events": [
+          "territory_conquered",
+          "defense_won",
+          "defense_lost",
+          "island_unlocked",
+          "premium_purchased",
+          "clan_joined"
+        ]
+      },
+      "crashlytics": {
+        "enabled": true,
+        "automaticDataCollection": true
+      },
+      "performance": {
+        "enabled": true,
+        "automaticTraceCollection": true,
+        "customTraces": [
+          "map_load_time",
+          "territory_calculation",
+          "location_update"
+        ]
+      }
+    },
+    "flutterFlowIntegration": {
+      "configFile": "google-services.json / GoogleService-Info.plist",
+      "initializationCode": "await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);",
+      "authenticationFlow": {
+        "loginMethods": [
+          "EmailPasswordAuth",
+          "GoogleSignIn",
+          "AppleSignIn"
+        ],
+        "userCreationFlow": "createUserWithEmailAndPassword",
+        "profileSetupFlow": "updateUserProfile"
+      },
+      "databaseOperations": [
+        {
+          "name": "createUser",
+          "path": "/users/{uid}",
+          "operation": "set",
+          "data": "UserModel"
+        },
+        {
+          "name": "updateLocation",
+          "path": "/users/{uid}/location",
+          "operation": "update",
+          "data": "LocationModel"
+        },
+        {
+          "name": "listenToTerritories",
+          "path": "/territories",
+          "operation": "listen",
+          "returnType": "Stream<List<Territory>>"
+        },
+        {
+          "name": "sendClanMessage",
+          "path": "/clans/{clanId}/messages",
+          "operation": "push",
+          "data": "MessageModel"
+        }
+      ]
+    },
+    "securityConfiguration": {
+      "apiKeyRestrictions": {
+        "androidApps": ["com.trb.territorio_runner_bikers"],
+        "iosApps": ["com.trb.territorio-runner-bikers"],
+        "httpReferrers": []
+      },
+      "databaseRules": {
+        "enforceAuth": true,
+        "userDataPrivacy": true,
+        "clanMessagesRestricted": true
+      }
+    },
+    "quotasAndLimits": {
+      "realtimeDatabase": {
+        "simultaneousConnections": 100,
+        "bandwidth": "10GB/month",
+        "storage": "1GB"
+      },
+      "cloudFunctions": {
+        "invocations": "125K/month",
+        "computeTime": "40K GB-seconds/month",
+        "outboundNetworking": "5GB/month"
+      },
+      "authentication": {
+        "monthlyActiveUsers": "unlimited"
+      }
+    }
+  }
+}

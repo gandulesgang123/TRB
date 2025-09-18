@@ -1,0 +1,284 @@
+{
+  "testAppIoIntegration": {
+    "service": "TestApp.io",
+    "plan": "Free Tier",
+    "limits": {
+      "monthlyUploads": 100,
+      "storagePerApp": "2GB",
+      "testDevices": "unlimited",
+      "retentionPeriod": "30 days"
+    },
+    "configuration": {
+      "apiToken": "YOUR_TESTAPP_IO_API_TOKEN",
+      "teamId": "trb-development-team",
+      "projectId": "territorio-runner-bikers"
+    },
+    "distributionGroups": {
+      "internalTesters": {
+        "name": "Internal Testers",
+        "description": "Equipo interno de desarrollo TRB",
+        "members": [
+          "dev1@trb.com",
+          "dev2@trb.com",
+          "qa@trb.com",
+          "product@trb.com"
+        ],
+        "autoDistribute": true,
+        "notifyOnUpload": true
+      },
+      "betaTesters": {
+        "name": "Beta Testers",
+        "description": "Usuarios beta externos",
+        "members": [
+          "beta1@example.com",
+          "beta2@example.com",
+          "beta3@example.com"
+        ],
+        "autoDistribute": false,
+        "notifyOnUpload": true,
+        "requiresApproval": true
+      },
+      "stakeholders": {
+        "name": "Stakeholders",
+        "description": "Stakeholders y inversores",
+        "members": [
+          "ceo@trb.com",
+          "investor@example.com"
+        ],
+        "autoDistribute": false,
+        "notifyOnUpload": false
+      }
+    },
+    "buildTypes": {
+      "development": {
+        "flavor": "development",
+        "environment": "dev",
+        "features": {
+          "debugMode": true,
+          "mockData": true,
+          "testingTools": true,
+          "crashReporting": true
+        },
+        "distributionGroups": ["internalTesters"],
+        "releaseNotes": "Desarrollo continuo - Última versión con nuevas funcionalidades"
+      },
+      "staging": {
+        "flavor": "staging",
+        "environment": "staging",
+        "features": {
+          "debugMode": false,
+          "mockData": false,
+          "testingTools": true,
+          "crashReporting": true
+        },
+        "distributionGroups": ["internalTesters", "betaTesters"],
+        "releaseNotes": "Versión de staging para pruebas de aceptación"
+      },
+      "release_candidate": {
+        "flavor": "production",
+        "environment": "production",
+        "features": {
+          "debugMode": false,
+          "mockData": false,
+          "testingTools": false,
+          "crashReporting": true
+        },
+        "distributionGroups": ["internalTesters", "betaTesters", "stakeholders"],
+        "releaseNotes": "Release candidate - Versión final para revisión antes de producción"
+      }
+    },
+    "automatedTesting": {
+      "deviceTesting": {
+        "enabled": true,
+        "devices": [
+          {
+            "name": "iPhone 15 Pro",
+            "os": "iOS 17.0",
+            "tests": ["smoke_test", "ui_test", "performance_test"]
+          },
+          {
+            "name": "iPhone 14",
+            "os": "iOS 16.0",
+            "tests": ["compatibility_test", "ui_test"]
+          },
+          {
+            "name": "Samsung Galaxy S23",
+            "os": "Android 13",
+            "tests": ["smoke_test", "ui_test", "performance_test"]
+          },
+          {
+            "name": "Google Pixel 7",
+            "os": "Android 13",
+            "tests": ["compatibility_test", "ui_test"]
+          }
+        ]
+      },
+      "testSuites": {
+        "smoke_test": {
+          "description": "Pruebas básicas de funcionalidad",
+          "duration": "5 minutes",
+          "tests": [
+            "app_launch",
+            "user_authentication",
+            "map_loading",
+            "basic_navigation"
+          ]
+        },
+        "ui_test": {
+          "description": "Pruebas de interfaz de usuario",
+          "duration": "15 minutes",
+          "tests": [
+            "component_rendering",
+            "user_interactions",
+            "form_validation",
+            "navigation_flow"
+          ]
+        },
+        "performance_test": {
+          "description": "Pruebas de rendimiento",
+          "duration": "10 minutes",
+          "tests": [
+            "app_startup_time",
+            "memory_usage",
+            "battery_consumption",
+            "network_efficiency"
+          ]
+        },
+        "compatibility_test": {
+          "description": "Pruebas de compatibilidad",
+          "duration": "20 minutes",
+          "tests": [
+            "different_screen_sizes",
+            "os_versions",
+            "device_orientations",
+            "accessibility_features"
+          ]
+        }
+      }
+    },
+    "feedbackCollection": {
+      "inAppFeedback": {
+        "enabled": true,
+        "triggerMethods": [
+          "shake_gesture",
+          "screenshot",
+          "floating_button"
+        ],
+        "feedbackTypes": [
+          "bug_report",
+          "feature_request",
+          "general_feedback",
+          "ui_issue"
+        ]
+      },
+      "crashReporting": {
+        "enabled": true,
+        "automaticReporting": true,
+        "includeScreenshots": true,
+        "includeLogs": true
+      },
+      "analytics": {
+        "userBehavior": true,
+        "performanceMetrics": true,
+        "crashAnalytics": true,
+        "customEvents": [
+          "territory_conquered",
+          "map_interaction",
+          "premium_feature_accessed",
+          "social_interaction"
+        ]
+      }
+    },
+    "cicdIntegration": {
+      "codemagic": {
+        "webhookUrl": "https://api.testapp.io/v1/webhooks/codemagic",
+        "triggerEvents": [
+          "build_success",
+          "build_failure"
+        ],
+        "uploadArtifacts": {
+          "apk": true,
+          "ipa": true,
+          "dsym": true,
+          "mapping": true
+        }
+      },
+      "githubActions": {
+        "integration": "testapp-io-action",
+        "uploadOnPR": false,
+        "uploadOnMerge": true,
+        "uploadOnTag": true
+      }
+    },
+    "notifications": {
+      "email": {
+        "newBuildAvailable": true,
+        "testResultsReady": true,
+        "crashDetected": true,
+        "feedbackReceived": true
+      },
+      "slack": {
+        "enabled": true,
+        "webhookUrl": "YOUR_SLACK_WEBHOOK_URL",
+        "channels": {
+          "development": "#trb-development",
+          "qa": "#trb-qa",
+          "general": "#trb-general"
+        },
+        "notifications": [
+          "new_build_uploaded",
+          "test_results_available",
+          "critical_crash_detected"
+        ]
+      }
+    },
+    "security": {
+      "accessControl": {
+        "requireAuthentication": true,
+        "ssoIntegration": false,
+        "ipWhitelist": []
+      },
+      "dataProtection": {
+        "encryptionAtRest": true,
+        "encryptionInTransit": true,
+        "dataRetention": "30 days",
+        "gdprCompliant": true
+      }
+    },
+    "reporting": {
+      "testReports": {
+        "format": ["html", "json", "junit"],
+        "includeScreenshots": true,
+        "includeVideos": true,
+        "includeLogs": true
+      },
+      "performanceReports": {
+        "cpuUsage": true,
+        "memoryUsage": true,
+        "batteryUsage": true,
+        "networkUsage": true,
+        "appStartupTime": true
+      },
+      "customReports": [
+        {
+          "name": "Territory Conquest Performance",
+          "description": "Rendimiento específico de conquista territorial",
+          "metrics": [
+            "map_load_time",
+            "geolocation_accuracy",
+            "polygon_calculation_time"
+          ]
+        },
+        {
+          "name": "Social Features Performance",
+          "description": "Rendimiento de funciones sociales",
+          "metrics": [
+            "chat_message_delivery_time",
+            "leaderboard_update_time",
+            "clan_sync_performance"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "geoapifyIntegration": {
+    "service": "Geoapify",
+    "plan": "Free Tier",
+    "limits": {
+      "dailyRequests": 3000,
+      "rateLimitPerSecond": 5
+    },
+    "apiEndpoints": {
+      "routing": "https://api.geoapify.com/v1/routing",
+      "isoline": "https://api.geoapify.com/v1/isoline",
+      "geocoding": "https://api.geoapify.com/v1/geocode/search",
+      "reverseGeocoding": "https://api.geoapify.com/v1/geocode/reverse"
+    },
+    "configuration": {
+      "apiKey": "YOUR_GEOAPIFY_API_KEY",
+      "defaultMode": "walk",
+      "supportedModes": ["walk", "bicycle", "drive"],
+      "units": "metric"
+    },
+    "routingFeatures": {
+      "walkingRoutes": {
+        "maxDistance": 10000,
+        "avoidHighways": true,
+        "preferPedestrian": true
+      },
+      "cyclingRoutes": {
+        "maxDistance": 50000,
+        "avoidHighways": true,
+        "preferCycleways": true
+      },
+      "isolineGeneration": {
+        "timeRanges": [300, 600, 900, 1200],
+        "distanceRanges": [500, 1000, 2000, 5000]
+      }
+    },
+    "flutterFlowIntegration": {
+      "customActions": [
+        {
+          "name": "calculateWalkingRoute",
+          "description": "Calcula ruta óptima para corredores",
+          "parameters": [
+            "startPoint: LatLng",
+            "endPoint: LatLng",
+            "waypoints: List<LatLng>"
+          ],
+          "returnType": "RouteModel"
+        },
+        {
+          "name": "generateTerritoryIsoline",
+          "description": "Genera isolínea para definir territorio conquistable",
+          "parameters": [
+            "centerPoint: LatLng",
+            "timeMinutes: int",
+            "mode: String"
+          ],
+          "returnType": "List<LatLng>"
+        },
+        {
+          "name": "optimizeRunningPath",
+          "description": "Optimiza ruta para maximizar conquista territorial",
+          "parameters": [
+            "currentLocation: LatLng",
+            "targetTerritories: List<Territory>",
+            "maxDistance: double"
+          ],
+          "returnType": "OptimizedRoute"
+        }
+      ]
+    },
+    "territoryLogic": {
+      "conquestRadius": {
+        "walking": 100,
+        "running": 150,
+        "cycling": 200
+      },
+      "speedValidation": {
+        "maxWalkingSpeed": 8,
+        "maxRunningSpeed": 25,
+        "maxCyclingSpeed": 50
+      }
+    }
+  }
+}

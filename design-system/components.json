@@ -1,0 +1,182 @@
+{
+  "components": {
+    "TRBButton": {
+      "description": "Botón principal reutilizable con variantes primary y secondary",
+      "variants": {
+        "primary": {
+          "backgroundColor": "#0033A0",
+          "textColor": "#FFFFFF",
+          "borderRadius": "8px",
+          "padding": "12px 24px",
+          "elevation": "2dp",
+          "hoverState": {
+            "backgroundColor": "#002080",
+            "elevation": "4dp"
+          },
+          "pressedState": {
+            "backgroundColor": "#001860",
+            "elevation": "1dp"
+          },
+          "disabledState": {
+            "backgroundColor": "#CCCCCC",
+            "textColor": "#666666"
+          }
+        },
+        "secondary": {
+          "backgroundColor": "#FFD700",
+          "textColor": "#000000",
+          "borderRadius": "8px",
+          "padding": "12px 24px",
+          "elevation": "2dp",
+          "hoverState": {
+            "backgroundColor": "#FFC107",
+            "elevation": "4dp"
+          },
+          "pressedState": {
+            "backgroundColor": "#FF8F00",
+            "elevation": "1dp"
+          },
+          "disabledState": {
+            "backgroundColor": "#F2F2F2",
+            "textColor": "#666666"
+          }
+        }
+      },
+      "flutterFlowConfig": {
+        "widgetType": "ElevatedButton",
+        "customProperties": [
+          "buttonType: String (primary/secondary)",
+          "onPressed: Function",
+          "text: String",
+          "isEnabled: Boolean"
+        ]
+      }
+    },
+    "StatCard": {
+      "description": "Tarjeta de estadísticas con título, valor e icono",
+      "properties": {
+        "backgroundColor": "#FFFFFF",
+        "borderRadius": "12px",
+        "padding": "16px",
+        "elevation": "2dp",
+        "border": "1px solid #F2F2F2"
+      },
+      "layout": {
+        "structure": "Column",
+        "children": [
+          {
+            "type": "Row",
+            "children": ["Icon", "Title"]
+          },
+          {
+            "type": "Text",
+            "content": "Value",
+            "style": "h2"
+          }
+        ]
+      },
+      "flutterFlowConfig": {
+        "widgetType": "Container",
+        "customProperties": [
+          "title: String",
+          "value: String",
+          "icon: IconData",
+          "iconColor: Color"
+        ]
+      }
+    },
+    "TerritoryPolygon": {
+      "description": "Polígono de territorio en el mapa con colores dinámicos",
+      "properties": {
+        "strokeWidth": "2px",
+        "fillOpacity": "0.3",
+        "strokeOpacity": "0.8"
+      },
+      "colorStates": {
+        "conquered": {
+          "fillColor": "#4CAF50",
+          "strokeColor": "#2E7D32"
+        },
+        "contested": {
+          "fillColor": "#FF9800",
+          "strokeColor": "#E65100"
+        },
+        "neutral": {
+          "fillColor": "#9E9E9E",
+          "strokeColor": "#424242"
+        },
+        "enemy": {
+          "fillColor": "#F44336",
+          "strokeColor": "#C62828"
+        }
+      },
+      "flutterFlowConfig": {
+        "widgetType": "CustomWidget",
+        "mapboxIntegration": true,
+        "customProperties": [
+          "coordinates: List<LatLng>",
+          "color: String (conquered/contested/neutral/enemy)",
+          "onTap: Function",
+          "isAnimated: Boolean"
+        ]
+      }
+    },
+    "UserAvatar": {
+      "description": "Avatar de usuario con indicador de estado online",
+      "properties": {
+        "size": "40px",
+        "borderRadius": "50%",
+        "border": "2px solid #0033A0"
+      },
+      "states": {
+        "online": {
+          "indicatorColor": "#4CAF50"
+        },
+        "offline": {
+          "indicatorColor": "#9E9E9E"
+        },
+        "busy": {
+          "indicatorColor": "#FF9800"
+        }
+      }
+    },
+    "XPProgressBar": {
+      "description": "Barra de progreso de experiencia con animaciones",
+      "properties": {
+        "height": "8px",
+        "borderRadius": "4px",
+        "backgroundColor": "#F2F2F2",
+        "progressColor": "#FFD700",
+        "animationDuration": "1000ms"
+      },
+      "flutterFlowConfig": {
+        "widgetType": "LinearProgressIndicator",
+        "customProperties": [
+          "currentXP: int",
+          "maxXP: int",
+          "isAnimated: Boolean"
+        ]
+      }
+    }
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+    "xxl": "48px"
+  },
+  "borderRadius": {
+    "small": "4px",
+    "medium": "8px",
+    "large": "12px",
+    "round": "50%"
+  },
+  "elevation": {
+    "none": "0dp",
+    "low": "2dp",
+    "medium": "4dp",
+    "high": "8dp"
+  }
+}

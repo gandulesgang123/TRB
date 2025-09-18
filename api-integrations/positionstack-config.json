@@ -1,0 +1,82 @@
+{
+  "positionStackIntegration": {
+    "service": "PositionStack",
+    "plan": "Free Tier",
+    "limits": {
+      "monthlyRequests": 25000,
+      "dailyRequests": 833,
+      "rateLimitPerSecond": 1
+    },
+    "apiEndpoints": {
+      "forward": "http://api.positionstack.com/v1/forward",
+      "reverse": "http://api.positionstack.com/v1/reverse",
+      "batch": "http://api.positionstack.com/v1/batch"
+    },
+    "configuration": {
+      "accessKey": "YOUR_POSITIONSTACK_ACCESS_KEY",
+      "defaultCountry": "ES",
+      "defaultLanguage": "es",
+      "outputFormat": "json"
+    },
+    "geocodingFeatures": {
+      "forwardGeocoding": {
+        "supportedQueries": [
+          "addresses",
+          "neighborhoods",
+          "localities",
+          "regions",
+          "countries"
+        ],
+        "maxResults": 10,
+        "confidence": 0.8
+      },
+      "reverseGeocoding": {
+        "precision": "street",
+        "includeTimezone": true,
+        "includeSunInfo": false
+      }
+    },
+    "flutterFlowIntegration": {
+      "customActions": [
+        {
+          "name": "geocodeAddress",
+          "description": "Convierte dirección en coordenadas",
+          "parameters": [
+            "address: String",
+            "country: String",
+            "limit: int"
+          ],
+          "returnType": "List<LocationResult>"
+        },
+        {
+          "name": "reverseGeocode",
+          "description": "Obtiene dirección desde coordenadas",
+          "parameters": [
+            "latitude: double",
+            "longitude: double"
+          ],
+          "returnType": "AddressResult"
+        },
+        {
+          "name": "batchGeocode",
+          "description": "Geocodifica múltiples ubicaciones",
+          "parameters": [
+            "locations: List<String>"
+          ],
+          "returnType": "List<LocationResult>"
+        }
+      ]
+    },
+    "territoryNaming": {
+      "autoNaming": true,
+      "namingStrategy": "neighborhood_first",
+      "fallbackStrategy": "coordinates",
+      "languagePreference": "es"
+    },
+    "caching": {
+      "enabled": true,
+      "ttl": 86400,
+      "maxCacheSize": 1000
+    }
+  }
+}
