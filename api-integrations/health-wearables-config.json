@@ -1,0 +1,433 @@
+{
+  "healthWearablesIntegration": {
+    "platforms": {
+      "strava": {
+        "service": "Strava API",
+        "plan": "Free Tier",
+        "limits": {
+          "requestsPerDay": 1000,
+          "requestsPer15Min": 100
+        },
+        "configuration": {
+          "clientId": "YOUR_STRAVA_CLIENT_ID",
+          "clientSecret": "YOUR_STRAVA_CLIENT_SECRET",
+          "redirectUri": "com.trb.territorio-runner-bikers://strava/callback",
+          "scopes": ["read", "activity:read", "profile:read_all"]
+        },
+        "dataTypes": {
+          "activities": {
+            "running": true,
+            "cycling": true,
+            "walking": true,
+            "hiking": true
+          },
+          "metrics": [
+            "distance",
+            "duration",
+            "averageSpeed",
+            "maxSpeed",
+            "elevationGain",
+            "calories",
+            "heartRate"
+          ]
+        },
+        "flutterFlowIntegration": {
+          "plugin": "strava_flutter",
+          "customActions": [
+            {
+              "name": "authenticateStrava",
+              "description": "Autentica usuario con Strava",
+              "parameters": [],
+              "returnType": "StravaAuthResult",
+              "implementation": "OAuth2 flow with Strava"
+            },
+            {
+              "name": "syncStravaActivities",
+              "description": "Sincroniza actividades recientes de Strava",
+              "parameters": [
+                "afterDate: DateTime",
+                "activityTypes: List<String>"
+              ],
+              "returnType": "List<StravaActivity>",
+              "implementation": "GET /athlete/activities"
+            },
+            {
+              "name": "getStravaStats",
+              "description": "Obtiene estadísticas del atleta",
+              "parameters": [],
+              "returnType": "StravaStats",
+              "implementation": "GET /athletes/{id}/stats"
+            }
+          ]
+        }
+      },
+      "garmin": {
+        "service": "Garmin Connect IQ",
+        "plan": "Free Developer Account",
+        "configuration": {
+          "consumerKey": "YOUR_GARMIN_CONSUMER_KEY",
+          "consumerSecret": "YOUR_GARMIN_CONSUMER_SECRET",
+          "accessToken": "USER_GARMIN_ACCESS_TOKEN",
+          "accessTokenSecret": "USER_GARMIN_ACCESS_TOKEN_SECRET"
+        },
+        "dataTypes": {
+          "activities": [
+            "running",
+            "cycling",
+            "walking",
+            "fitness"
+          ],
+          "metrics": [
+            "steps",
+            "distance",
+            "calories",
+            "heartRate",
+            "sleepData",
+            "stressLevel"
+          ]
+        },
+        "flutterFlowIntegration": {
+          "plugin": "garmin_connect",
+          "customActions": [
+            {
+              "name": "authenticateGarmin",
+              "description": "Autentica usuario con Garmin Connect",
+              "parameters": [],
+              "returnType": "GarminAuthResult",
+              "implementation": "OAuth1 flow with Garmin"
+            },
+            {
+              "name": "syncGarminData",
+              "description": "Sincroniza datos de Garmin Connect",
+              "parameters": [
+                "startDate: DateTime",
+                "endDate: DateTime",
+                "dataTypes: List<String>"
+              ],
+              "returnType": "GarminHealthData",
+              "implementation": "Multiple API calls to Garmin endpoints"
+            }
+          ]
+        }
+      },
+      "appleHealthKit": {
+        "service": "Apple HealthKit",
+        "platform": "iOS only",
+        "configuration": {
+          "permissions": [
+            "HKQuantityTypeIdentifierStepCount",
+            "HKQuantityTypeIdentifierDistanceWalkingRunning",
+            "HKQuantityTypeIdentifierDistanceCycling",
+            "HKQuantityTypeIdentifierActiveEnergyBurned",
+            "HKQuantityTypeIdentifierHeartRate",
+            "HKWorkoutTypeIdentifier"
+          ]
+        },
+        "dataTypes": {
+          "workouts": [
+            "running",
+            "cycling",
+            "walking",
+            "hiking"
+          ],
+          "healthMetrics": [
+            "steps",
+            "distance",
+            "calories",
+            "heartRate",
+            "workouts"
+          ]
+        },
+        "flutterFlowIntegration": {
+          "plugin": "health",
+          "customActions": [
+            {
+              "name": "requestHealthKitPermissions",
+              "description": "Solicita permisos de HealthKit",
+              "parameters": [
+                "dataTypes: List<HealthDataType>"
+              ],
+              "returnType": "bool",
+              "implementation": "HealthKit authorization request"
+            },
+            {
+              "name": "syncHealthKitData",
+              "description": "Sincroniza datos de HealthKit",
+              "parameters": [
+                "startDate: DateTime",
+                "endDate: DateTime",
+                "dataTypes: List<HealthDataType>"
+              ],
+              "returnType": "List<HealthDataPoint>",
+              "implementation": "HealthKit data query"
+            },
+            {
+              "name": "writeWorkoutToHealthKit",
+              "description": "Escribe workout a HealthKit",
+              "parameters": [
+                "workoutType: String",
+                "startTime: DateTime",
+                "endTime: DateTime",
+                "distance: double",
+                "calories: double"
+              ],
+              "returnType": "bool",
+              "implementation": "HealthKit workout write"
+            }
+          ]
+        }
+      },
+      "googleFit": {
+        "service": "Google Fit API",
+        "platform": "Android only",
+        "configuration": {
+          "clientId": "YOUR_GOOGLE_FIT_CLIENT_ID",
+          "scopes": [
+            "https://www.googleapis.com/auth/fitness.activity.read",
+            "https://www.googleapis.com/auth/fitness.location.read",
+            "https://www.googleapis.com/auth/fitness.body.read"
+          ]
+        },
+        "dataTypes": [
+          "com.google.step_count.delta",
+          "com.google.distance.delta",
+          "com.google.calories.expended",
+          "com.google.heart_rate.bpm",
+          "com.google.activity.segment"
+        ],
+        "flutterFlowIntegration": {
+          "plugin": "health",
+          "customActions": [
+            {
+              "name": "authenticateGoogleFit",
+              "description": "Autentica con Google Fit",
+              "parameters": [],
+              "returnType": "GoogleFitAuthResult",
+              "implementation": "Google OAuth2 flow"
+            },
+            {
+              "name": "syncGoogleFitData",
+              "description": "Sincroniza datos de Google Fit",
+              "parameters": [
+                "startDate: DateTime",
+                "endDate: DateTime",
+                "dataTypes: List<String>"
+              ],
+              "returnType": "List<GoogleFitDataPoint>",
+              "implementation": "Google Fit REST API calls"
+            }
+          ]
+        }
+      }
+    },
+    "dataUnification": {
+      "healthDataModel": {
+        "fields": [
+          {
+            "name": "userId",
+            "type": "String",
+            "description": "ID del usuario TRB"
+          },
+          {
+            "name": "source",
+            "type": "String",
+            "description": "Fuente de datos (strava, garmin, healthkit, googlefit)"
+          },
+          {
+            "name": "activityType",
+            "type": "String",
+            "description": "Tipo de actividad (running, cycling, walking)"
+          },
+          {
+            "name": "startTime",
+            "type": "DateTime",
+            "description": "Inicio de la actividad"
+          },
+          {
+            "name": "endTime",
+            "type": "DateTime",
+            "description": "Fin de la actividad"
+          },
+          {
+            "name": "distance",
+            "type": "double",
+            "description": "Distancia en metros"
+          },
+          {
+            "name": "duration",
+            "type": "int",
+            "description": "Duración en segundos"
+          },
+          {
+            "name": "calories",
+            "type": "int",
+            "description": "Calorías quemadas"
+          },
+          {
+            "name": "averageHeartRate",
+            "type": "int",
+            "description": "Frecuencia cardíaca promedio"
+          },
+          {
+            "name": "maxHeartRate",
+            "type": "int",
+            "description": "Frecuencia cardíaca máxima"
+          },
+          {
+            "name": "averageSpeed",
+            "type": "double",
+            "description": "Velocidad promedio en m/s"
+          },
+          {
+            "name": "maxSpeed",
+            "type": "double",
+            "description": "Velocidad máxima en m/s"
+          },
+          {
+            "name": "elevationGain",
+            "type": "double",
+            "description": "Ganancia de elevación en metros"
+          }
+        ]
+      },
+      "syncLogic": {
+        "frequency": "every 30 minutes",
+        "conflictResolution": "latest_timestamp_wins",
+        "duplicateDetection": {
+          "enabled": true,
+          "tolerance": {
+            "time": "5 minutes",
+            "distance": "50 meters"
+          }
+        }
+      }
+    },
+    "flutterFlowImplementation": {
+      "healthScreen": {
+        "widgets": [
+          {
+            "name": "HealthMetricsCard",
+            "description": "Tarjeta con métricas de salud",
+            "data": [
+              "todaySteps",
+              "todayDistance",
+              "todayCalories",
+              "weeklyAverage"
+            ]
+          },
+          {
+            "name": "ActivityHistoryList",
+            "description": "Lista de actividades recientes",
+            "data": "recentActivities",
+            "itemBuilder": "ActivityListItem"
+          },
+          {
+            "name": "ConnectedDevicesPanel",
+            "description": "Panel de dispositivos conectados",
+            "data": "connectedSources",
+            "actions": [
+              "connectStrava",
+              "connectGarmin",
+              "connectHealthKit"
+            ]
+          }
+        ]
+      },
+      "customActions": [
+        {
+          "name": "syncAllHealthData",
+          "description": "Sincroniza datos de todas las fuentes conectadas",
+          "parameters": [],
+          "returnType": "HealthSyncResult",
+          "implementation": "Parallel sync from all connected sources"
+        },
+        {
+          "name": "displayHealthMetrics",
+          "description": "Muestra métricas de salud en UI",
+          "parameters": [
+            "heartRate: int",
+            "calories: int",
+            "distance: double"
+          ],
+          "returnType": "void",
+          "implementation": "Update UI widgets with health data"
+        },
+        {
+          "name": "calculateTRBScore",
+          "description": "Calcula puntuación TRB basada en métricas de salud",
+          "parameters": [
+            "healthData: HealthDataModel"
+          ],
+          "returnType": "int",
+          "implementation": "Custom scoring algorithm"
+        }
+      ]
+    },
+    "gamificationIntegration": {
+      "healthChallenges": [
+        {
+          "id": "daily_steps",
+          "name": "Pasos Diarios",
+          "description": "Camina 10,000 pasos en un día",
+          "target": 10000,
+          "metric": "steps",
+          "period": "daily",
+          "xpReward": 50
+        },
+        {
+          "id": "weekly_distance",
+          "name": "Distancia Semanal",
+          "description": "Recorre 50km en una semana",
+          "target": 50000,
+          "metric": "distance",
+          "period": "weekly",
+          "xpReward": 200
+        },
+        {
+          "id": "heart_rate_zone",
+          "name": "Zona Cardíaca",
+          "description": "Mantén tu frecuencia cardíaca en zona objetivo por 30 min",
+          "target": 1800,
+          "metric": "heartRateZoneTime",
+          "period": "session",
+          "xpReward": 100
+        }
+      ],
+      "healthBonuses": {
+        "consistencyBonus": {
+          "description": "Bonus por actividad diaria consistente",
+          "multiplier": 1.2,
+          "requirement": "7 días consecutivos"
+        },
+        "intensityBonus": {
+          "description": "Bonus por alta intensidad",
+          "multiplier": 1.5,
+          "requirement": "heartRate > 80% max"
+        },
+        "varietyBonus": {
+          "description": "Bonus por variedad de actividades",
+          "multiplier": 1.3,
+          "requirement": "3+ tipos de actividad por semana"
+        }
+      }
+    },
+    "privacyAndSecurity": {
+      "dataEncryption": true,
+      "localStorageOnly": false,
+      "userConsent": {
+        "required": true,
+        "granular": true,
+        "revocable": true
+      },
+      "dataRetention": {
+        "period": "2 years",
+        "userControlled": true
+      },
+      "sharing": {
+        "withThirdParties": false,
+        "anonymized": true,
+        "optIn": true
+      }
+    }
+  }
+}

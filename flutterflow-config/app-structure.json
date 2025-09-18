@@ -1,0 +1,136 @@
+{
+  "appStructure": {
+    "appName": "Territorio Runner Bikers",
+    "packageName": "com.trb.territorio_runner_bikers",
+    "version": "1.0.0",
+    "buildNumber": "1",
+    "platforms": ["iOS", "Android"],
+    "theme": {
+      "primaryColor": "#0033A0",
+      "secondaryColor": "#FFD700",
+      "fontFamily": "Montserrat"
+    },
+    "pages": [
+      {
+        "name": "SplashScreen",
+        "route": "/",
+        "description": "Pantalla de carga inicial con logo TRB"
+      },
+      {
+        "name": "OnboardingScreen",
+        "route": "/onboarding",
+        "description": "Tutorial inicial de la aplicación"
+      },
+      {
+        "name": "AuthScreen",
+        "route": "/auth",
+        "description": "Login/Register con Firebase Auth"
+      },
+      {
+        "name": "HomeScreen",
+        "route": "/home",
+        "description": "Dashboard principal con estadísticas"
+      },
+      {
+        "name": "MapGameplayScreen",
+        "route": "/map",
+        "description": "Mapa principal con territorios y geolocalización"
+      },
+      {
+        "name": "ProfileScreen",
+        "route": "/profile",
+        "description": "Perfil de usuario y configuraciones"
+      },
+      {
+        "name": "LeaderboardScreen",
+        "route": "/leaderboard",
+        "description": "Rankings y clasificaciones"
+      },
+      {
+        "name": "ClanScreen",
+        "route": "/clan",
+        "description": "Chat y gestión de clanes"
+      },
+      {
+        "name": "HealthScreen",
+        "route": "/health",
+        "description": "Métricas de salud y wearables"
+      },
+      {
+        "name": "PremiumScreen",
+        "route": "/premium",
+        "description": "Suscripción premium y beneficios"
+      }
+    ],
+    "bottomNavigation": {
+      "tabs": [
+        {
+          "name": "Home",
+          "icon": "home",
+          "route": "/home"
+        },
+        {
+          "name": "Map",
+          "icon": "map",
+          "route": "/map"
+        },
+        {
+          "name": "Leaderboard",
+          "icon": "leaderboard",
+          "route": "/leaderboard"
+        },
+        {
+          "name": "Clan",
+          "icon": "group",
+          "route": "/clan"
+        },
+        {
+          "name": "Profile",
+          "icon": "person",
+          "route": "/profile"
+        }
+      ]
+    },
+    "customActions": [
+      {
+        "name": "validateGeofencing",
+        "description": "Valida velocidad y precisión GPS para conquista",
+        "parameters": [
+          "speedLimit: double",
+          "gpsAccuracy: double",
+          "currentLocation: LatLng"
+        ],
+        "returnType": "bool"
+      },
+      {
+        "name": "awardXP",
+        "description": "Otorga XP basado en rol y área conquistada",
+        "parameters": [
+          "role: String",
+          "areaSize: double"
+        ],
+        "returnType": "int"
+      },
+      {
+        "name": "unlockIsland",
+        "description": "Desbloquea nueva isla por umbral de usuarios",
+        "parameters": [
+          "nextIslandId: String",
+          "activeUsersThreshold: int"
+        ],
+        "returnType": "bool"
+      }
+    ],
+    "stateManagement": {
+      "provider": "FlutterFlow State",
+      "globalVariables": [
+        "currentUser: UserModel",
+        "userLocation: LatLng",
+        "conqueredTerritories: List<Territory>",
+        "currentClan: ClanModel",
+        "userXP: int",
+        "isPremium: bool"
+      ]
+    }
+  }
+}

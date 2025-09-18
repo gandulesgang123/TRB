@@ -1,0 +1,249 @@
+# Codemagic CI/CD Configuration for TRB
+# FlutterFlow + Codemagic Integration
+
+workflows:
+  trb-development:
+    name: TRB Development Build
+    instance_type: mac_mini_m1
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        FIREBASE_PROJECT_ID: "territorio-runner-bikers"
+        MAPBOX_ACCESS_TOKEN: $MAPBOX_ACCESS_TOKEN
+        ONESIGNAL_APP_ID: $ONESIGNAL_APP_ID
+        REVENUECAT_API_KEY: $REVENUECAT_API_KEY
+      groups:
+        - firebase_credentials
+        - app_store_credentials
+        - google_play_credentials
+    
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: 'develop'
+          include: true
+        - pattern: 'feature/*'
+          include: true
+    
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter packages pub get
+      
+      - name: Run Flutter analyzer
+        script: |
+          flutter analyze
+      
+      - name: Run unit tests
+        script: |
+          flutter test
+      
+      - name: Run integration tests
+        script: |
+          flutter drive --target=test_driver/app.dart
+      
+      - name: Build APK for testing
+        script: |
+          flutter build apk --debug --flavor development
+      
+      - name: Build iOS for testing
+        script: |
+          flutter build ios --debug --flavor development --no-codesign
+    
+    artifacts:
+      - build/**/outputs/**/*.apk
+      - build/**/outputs/**/*.aab
+      - build/ios/ipa/*.ipa
+      - flutter_drive.log
+    
+    publishing:
+      email:
+        recipients:
+          - dev@trb.com
+        notify:
+          success: true
+          failure: true
+      
+      testapp_io:
+        api_token: $TESTAPP_IO_API_TOKEN
+        groups:
+          - internal_testers
+          - beta_testers
+
+  trb-staging:
+    name: TRB Staging Build
+    instance_type: mac_mini_m1
+    max_build_duration: 90
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        FIREBASE_PROJECT_ID: "territorio-runner-bikers-staging"
+        BUILD_FLAVOR: "staging"
+    
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'staging'
+          include: true
+    
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter packages pub get
+      
+      - name: Run tests
+        script: |
+          flutter test
+          flutter drive --target=test_driver/app.dart
+      
+      - name: Build Android AAB
+        script: |
+          flutter build appbundle --release --flavor staging
+      
+      - name: Build iOS
+        script: |
+          flutter build ipa --release --flavor staging
+    
+    artifacts:
+      - build/**/outputs/**/*.aab
+      - build/ios/ipa/*.ipa
+    
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+      
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+          - Beta Testers
+
+  trb-production:
+    name: TRB Production Build
+    instance_type: mac_mini_m1
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        FIREBASE_PROJECT_ID: "territorio-runner-bikers-prod"
+        BUILD_FLAVOR: "production"
+    
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*.*.*'
+          include: true
+    
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter packages pub get
+      
+      - name: Run full test suite
+        script: |
+          flutter test
+          flutter drive --target=test_driver/app.dart
+          flutter test integration_test/
+      
+      - name: Build Android AAB
+        script: |
+          flutter build appbundle --release --flavor production
+      
+      - name: Build iOS
+        script: |
+          flutter build ipa --release --flavor production
+    
+    artifacts:
+      - build/**/outputs/**/*.aab
+      - build/ios/ipa/*.ipa
+    
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: production
+        submit_as_draft: true
+      
+      app_store_connect:
+        auth: integration
+        submit_to_app_store: true
+
+  trb-nightly:
+    name: TRB Nightly Tests
+    instance_type: mac_mini_m1
+    max_build_duration: 180
+    environment:
+      flutter: stable
+      xcode: latest
+    
+    triggering:
+      events:
+        - schedule
+      cron: '0 2 * * *'  # 2 AM daily
+    
+    scripts:
+      - name: Run comprehensive tests
+        script: |
+          flutter test --coverage
+          flutter drive --target=test_driver/app.dart
+          flutter test integration_test/
+      
+      - name: Performance tests
+        script: |
+          flutter drive --target=test_driver/performance_test.dart --profile
+      
+      - name: Security scan
+        script: |
+          flutter analyze --fatal-infos
+          dart pub deps --json | dart run dependency_validator
+    
+    artifacts:
+      - coverage/lcov.info
+      - test_results/
+      - performance_results/
+    
+    publishing:
+      email:
+        recipients:
+          - qa@trb.com
+        notify:
+          success: false
+          failure: true
+
+# Environment variables and secrets configuration
+environment_variables:
+  FLUTTER_VERSION: "3.16.0"
+  JAVA_VERSION: "17"
+  NODE_VERSION: "18"
+
+# Build optimization
+cache:
+  cache_paths:
+    - ~/.pub-cache
+    - $FLUTTER_ROOT/.pub-cache
+    - $HOME/Library/Caches/CocoaPods
+    - android/.gradle
+
+# Quality gates
+quality_gates:
+  test_coverage:
+    minimum: 80
+  code_quality:
+    analyzer_errors: 0
+    analyzer_warnings: 5
+  performance:
+    build_time_limit: "15 minutes"
+    app_size_limit: "50MB"

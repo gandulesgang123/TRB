@@ -1,0 +1,385 @@
+{
+  "supabaseIntegration": {
+    "service": "Supabase",
+    "plan": "Free Tier",
+    "limits": {
+      "databaseSize": "500MB",
+      "monthlyActiveUsers": 50000,
+      "realtimeConnections": 200,
+      "edgeFunctionInvocations": 500000
+    },
+    "configuration": {
+      "projectUrl": "https://your-project.supabase.co",
+      "anonKey": "YOUR_SUPABASE_ANON_KEY",
+      "serviceRoleKey": "YOUR_SUPABASE_SERVICE_ROLE_KEY",
+      "region": "eu-west-1"
+    },
+    "databaseSchema": {
+      "tables": {
+        "clan_messages": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "primaryKey": true,
+              "default": "gen_random_uuid()"
+            },
+            {
+              "name": "clan_id",
+              "type": "uuid",
+              "references": "clans(id)",
+              "notNull": true
+            },
+            {
+              "name": "sender_id",
+              "type": "uuid",
+              "references": "auth.users(id)",
+              "notNull": true
+            },
+            {
+              "name": "sender_name",
+              "type": "text",
+              "notNull": true
+            },
+            {
+              "name": "message",
+              "type": "text",
+              "notNull": true
+            },
+            {
+              "name": "message_type",
+              "type": "text",
+              "default": "'text'",
+              "check": "message_type IN ('text', 'image', 'location', 'achievement')"
+            },
+            {
+              "name": "metadata",
+              "type": "jsonb",
+              "description": "Datos adicionales según tipo de mensaje"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamptz",
+              "default": "now()"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamptz",
+              "default": "now()"
+            }
+          ],
+          "indexes": [
+            "CREATE INDEX idx_clan_messages_clan_id ON clan_messages(clan_id);",
+            "CREATE INDEX idx_clan_messages_created_at ON clan_messages(created_at DESC);"
+          ],
+          "rls": {
+            "enabled": true,
+            "policies": [
+              {
+                "name": "Users can view messages from their clan",
+                "command": "SELECT",
+                "expression": "EXISTS (SELECT 1 FROM clan_members WHERE clan_id = clan_messages.clan_id AND user_id = auth.uid())"
+              },
+              {
+                "name": "Users can insert messages to their clan",
+                "command": "INSERT",
+                "expression": "EXISTS (SELECT 1 FROM clan_members WHERE clan_id = clan_messages.clan_id AND user_id = auth.uid())"
+              }
+            ]
+          }
+        },
+        "clan_members": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "primaryKey": true,
+              "default": "gen_random_uuid()"
+            },
+            {
+              "name": "clan_id",
+              "type": "uuid",
+              "references": "clans(id)",
+              "notNull": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "references": "auth.users(id)",
+              "notNull": true
+            },
+            {
+              "name": "role",
+              "type": "text",
+              "default": "'member'",
+              "check": "role IN ('leader', 'officer', 'member')"
+            },
+            {
+              "name": "joined_at",
+              "type": "timestamptz",
+              "default": "now()"
+            },
+            {
+              "name": "contributed_xp",
+              "type": "integer",
+              "default": "0"
+            }
+          ],
+          "constraints": [
+            "UNIQUE(clan_id, user_id)"
+          ]
+        },
+        "leaderboard_cache": {
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "primaryKey": true,
+              "default": "gen_random_uuid()"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "references": "auth.users(id)",
+              "notNull": true
+            },
+            {
+              "name": "display_name",
+              "type": "text",
+              "notNull": true
+            },
+            {
+              "name": "user_role",
+              "type": "text",
+              "notNull": true
+            },
+            {
+              "name": "xp",
+              "type": "integer",
+              "notNull": true
+            },
+            {
+              "name": "rank",
+              "type": "integer",
+              "notNull": true
+            },
+            {
+              "name": "period",
+              "type": "text",
+              "notNull": true,
+              "check": "period IN ('daily', 'weekly', 'monthly', 'all_time')"
+            },
+            {
+              "name": "category",
+              "type": "text",
+              "notNull": true,
+              "check": "category IN ('global', 'runners', 'cyclists', 'walkers')"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamptz",
+              "default": "now()"
+            }
+          ],
+          "indexes": [
+            "CREATE INDEX idx_leaderboard_period_category ON leaderboard_cache(period, category, rank);",
+            "CREATE INDEX idx_leaderboard_user_id ON leaderboard_cache(user_id);"
+          ]
+        }
+      },
+      "functions": [
+        {
+          "name": "update_leaderboard_cache",
+          "description": "Actualiza cache de leaderboards",
+          "sql": "CREATE OR REPLACE FUNCTION update_leaderboard_cache() RETURNS void AS $$ BEGIN -- Actualizar leaderboard global diario DELETE FROM leaderboard_cache WHERE period = 'daily' AND category = 'global'; INSERT INTO leaderboard_cache (user_id, display_name, user_role, xp, rank, period, category) SELECT user_id, display_name, user_role, daily_xp, ROW_NUMBER() OVER (ORDER BY daily_xp DESC) as rank, 'daily', 'global' FROM user_daily_stats WHERE date = CURRENT_DATE; END; $$ LANGUAGE plpgsql;"
+        }
+      ]
+    },
+    "realtimeFeatures": {
+      "channels": {
+        "clanChat": {
+          "name": "clan_chat_{clanId}",
+          "table": "clan_messages",
+          "events": ["INSERT", "UPDATE", "DELETE"],
+          "filters": "clan_id=eq.{clanId}",
+          "authorization": "clan_member_check"
+        },
+        "leaderboards": {
+          "name": "leaderboards",
+          "table": "leaderboard_cache",
+          "events": ["INSERT", "UPDATE"],
+          "filters": "period=eq.{period}&category=eq.{category}",
+          "authorization": "authenticated"
+        },
+        "userPresence": {
+          "name": "user_presence",
+          "type": "presence",
+          "trackOnline": true,
+          "trackLocation": true
+        }
+      }
+    },
+    "flutterFlowIntegration": {
+      "plugin": "supabase_flutter",
+      "initialization": {
+        "code": "await Supabase.initialize(url: 'YOUR_SUPABASE_URL', anonKey: 'YOUR_ANON_KEY');",
+        "dependencies": [
+          "supabase_flutter",
+          "realtime_client"
+        ]
+      },
+      "customActions": [
+        {
+          "name": "sendClanMessage",
+          "description": "Envía mensaje al chat del clan",
+          "parameters": [
+            "clanId: String",
+            "message: String",
+            "messageType: String"
+          ],
+          "implementation": {
+            "table": "clan_messages",
+            "operation": "insert",
+            "data": {
+              "clan_id": "clanId",
+              "sender_id": "auth.uid()",
+              "sender_name": "currentUser.displayName",
+              "message": "message",
+              "message_type": "messageType"
+            }
+          }
+        },
+        {
+          "name": "listenToClanMessages",
+          "description": "Escucha mensajes del clan en tiempo real",
+          "parameters": [
+            "clanId: String"
+          ],
+          "implementation": {
+            "channel": "clan_chat_{clanId}",
+            "table": "clan_messages",
+            "event": "INSERT",
+            "returnType": "Stream<List<ClanMessage>>"
+          }
+        },
+        {
+          "name": "getLeaderboard",
+          "description": "Obtiene leaderboard por período y categoría",
+          "parameters": [
+            "period: String",
+            "category: String",
+            "limit: int"
+          ],
+          "implementation": {
+            "table": "leaderboard_cache",
+            "operation": "select",
+            "filters": [
+              "period.eq.{period}",
+              "category.eq.{category}"
+            ],
+            "orderBy": "rank.asc",
+            "limit": "limit"
+          }
+        },
+        {
+          "name": "updateUserPresence",
+          "description": "Actualiza presencia del usuario",
+          "parameters": [
+            "isOnline: bool",
+            "currentLocation: LatLng"
+          ],
+          "implementation": {
+            "channel": "user_presence",
+            "operation": "track",
+            "data": {
+              "user_id": "auth.uid()",
+              "is_online": "isOnline",
+              "location": "currentLocation",
+              "last_seen": "now()"
+            }
+          }
+        }
+      ]
+    },
+    "chatFeatures": {
+      "messageTypes": {
+        "text": {
+          "maxLength": 500,
+          "allowEmojis": true,
+          "allowMentions": true
+        },
+        "image": {
+          "maxSize": "5MB",
+          "allowedFormats": ["jpg", "png", "gif"],
+          "autoResize": true
+        },
+        "location": {
+          "includeAddress": true,
+          "shareRadius": 100
+        },
+        "achievement": {
+          "autoGenerated": true,
+          "includeXP": true,
+          "includeImage": true
+        }
+      },
+      "moderation": {
+        "profanityFilter": true,
+        "spamPrevention": {
+          "maxMessagesPerMinute": 10,
+          "duplicateMessagePrevention": true
+        },
+        "reportSystem": {
+          "enabled": true,
+          "autoModeration": false
+        }
+      },
+      "notifications": {
+        "mentionNotifications": true,
+        "clanAnnouncementNotifications": true,
+        "messagePreview": true
+      }
+    },
+    "leaderboardSystem": {
+      "updateFrequency": {
+        "daily": "every 5 minutes",
+        "weekly": "every hour",
+        "monthly": "every 6 hours",
+        "all_time": "every 24 hours"
+      },
+      "categories": [
+        "global",
+        "runners",
+        "cyclists",
+        "walkers"
+      ],
+      "periods": [
+        "daily",
+        "weekly",
+        "monthly",
+        "all_time"
+      ],
+      "caching": {
+        "enabled": true,
+        "ttl": 300,
+        "maxEntries": 1000
+      }
+    },
+    "edgeFunctions": [
+      {
+        "name": "update-leaderboards",
+        "description": "Actualiza leaderboards periódicamente",
+        "trigger": "cron",
+        "schedule": "*/5 * * * *",
+        "code": "update_leaderboard_cache.sql"
+      },
+      {
+        "name": "moderate-chat",
+        "description": "Modera mensajes de chat automáticamente",
+        "trigger": "database",
+        "table": "clan_messages",
+        "event": "INSERT"
+      }
+    ]
+  }
+}

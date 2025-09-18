@@ -1,0 +1,237 @@
+{
+  "oneSignalIntegration": {
+    "service": "OneSignal",
+    "plan": "Free Tier",
+    "limits": {
+      "monthlyNotifications": 10000,
+      "subscribers": "unlimited",
+      "segmentation": "basic"
+    },
+    "configuration": {
+      "appId": "YOUR_ONESIGNAL_APP_ID",
+      "restApiKey": "YOUR_ONESIGNAL_REST_API_KEY",
+      "platforms": ["iOS", "Android"],
+      "defaultIcon": "trb_notification_icon",
+      "defaultSound": "trb_notification_sound"
+    },
+    "notificationTypes": {
+      "territoryConquered": {
+        "title": "¡Territorio Conquistado! 🏆",
+        "message": "Has conquistado un nuevo territorio y ganado {xp} XP",
+        "icon": "territory_icon",
+        "sound": "conquest_sound",
+        "priority": "high",
+        "category": "territory",
+        "actionButtons": [
+          {
+            "id": "view_territory",
+            "text": "Ver Territorio",
+            "action": "open_map"
+          },
+          {
+            "id": "share_conquest",
+            "text": "Compartir",
+            "action": "share"
+          }
+        ]
+      },
+      "territoryUnderAttack": {
+        "title": "¡Tu territorio está siendo atacado! ⚔️",
+        "message": "{attackerName} está intentando conquistar tu territorio en {territoryName}",
+        "icon": "attack_icon",
+        "sound": "alert_sound",
+        "priority": "high",
+        "category": "defense",
+        "actionButtons": [
+          {
+            "id": "defend_territory",
+            "text": "Defender",
+            "action": "open_map_defense"
+          },
+          {
+            "id": "call_clan",
+            "text": "Pedir Ayuda",
+            "action": "open_clan_chat"
+          }
+        ]
+      },
+      "defenseCountdown": {
+        "title": "Defensa Activada ⏰",
+        "message": "Tu territorio {territoryName} estará protegido por {minutes} minutos",
+        "icon": "shield_icon",
+        "sound": "defense_sound",
+        "priority": "normal",
+        "category": "defense"
+      },
+      "clanMessage": {
+        "title": "Nuevo mensaje en {clanName} 💬",
+        "message": "{senderName}: {messagePreview}",
+        "icon": "clan_icon",
+        "sound": "message_sound",
+        "priority": "normal",
+        "category": "social",
+        "actionButtons": [
+          {
+            "id": "open_chat",
+            "text": "Responder",
+            "action": "open_clan_chat"
+          }
+        ]
+      },
+      "islandUnlocked": {
+        "title": "¡Nueva Isla Desbloqueada! 🏝️",
+        "message": "La comunidad ha desbloqueado {islandName}. ¡Explora nuevos territorios!",
+        "icon": "island_icon",
+        "sound": "unlock_sound",
+        "priority": "high",
+        "category": "achievement",
+        "actionButtons": [
+          {
+            "id": "explore_island",
+            "text": "Explorar",
+            "action": "open_map_island"
+          }
+        ]
+      },
+      "achievementUnlocked": {
+        "title": "¡Logro Desbloqueado! 🎖️",
+        "message": "Has desbloqueado: {achievementName}",
+        "icon": "achievement_icon",
+        "sound": "achievement_sound",
+        "priority": "normal",
+        "category": "achievement"
+      },
+      "premiumExpiring": {
+        "title": "Premium expira pronto ⭐",
+        "message": "Tu suscripción Premium expira en {days} días",
+        "icon": "premium_icon",
+        "sound": "default",
+        "priority": "low",
+        "category": "premium",
+        "actionButtons": [
+          {
+            "id": "renew_premium",
+            "text": "Renovar",
+            "action": "open_premium_screen"
+          }
+        ]
+      }
+    },
+    "segmentation": {
+      "userRoles": {
+        "runners": {
+          "filter": "tag",
+          "key": "role",
+          "value": "runner"
+        },
+        "cyclists": {
+          "filter": "tag",
+          "key": "role",
+          "value": "cyclist"
+        },
+        "walkers": {
+          "filter": "tag",
+          "key": "role",
+          "value": "walker"
+        }
+      },
+      "userStatus": {
+        "premium": {
+          "filter": "tag",
+          "key": "isPremium",
+          "value": "true"
+        },
+        "active": {
+          "filter": "last_session",
+          "hours_ago": 24
+        }
+      },
+      "location": {
+        "nearTerritory": {
+          "filter": "location",
+          "radius": 1000
+        }
+      }
+    },
+    "flutterFlowIntegration": {
+      "plugin": "onesignal_flutter",
+      "initialization": {
+        "code": "OneSignal.shared.setAppId('YOUR_ONESIGNAL_APP_ID');",
+        "permissions": [
+          "notification",
+          "location"
+        ]
+      },
+      "customActions": [
+        {
+          "name": "sendTerritoryConqueredNotification",
+          "description": "Envía notificación de territorio conquistado",
+          "parameters": [
+            "userId: String",
+            "territoryName: String",
+            "xpEarned: int"
+          ],
+          "implementation": "OneSignal API call with template"
+        },
+        {
+          "name": "sendDefenseAlert",
+          "description": "Alerta de territorio bajo ataque",
+          "parameters": [
+            "defenderId: String",
+            "attackerName: String",
+            "territoryName: String"
+          ],
+          "implementation": "High priority notification"
+        },
+        {
+          "name": "sendClanNotification",
+          "description": "Notificación de mensaje de clan",
+          "parameters": [
+            "clanId: String",
+            "senderName: String",
+            "messagePreview: String"
+          ],
+          "implementation": "Segment by clan membership"
+        }
+      ],
+      "userTags": [
+        "user_id",
+        "role",
+        "clan_id",
+        "is_premium",
+        "level",
+        "preferred_language"
+      ]
+    },
+    "automationRules": {
+      "welcomeSequence": {
+        "trigger": "user_registration",
+        "delay": "5 minutes",
+        "message": "¡Bienvenido a TRB! Comienza conquistando tu primer territorio 🏃‍♂️"
+      },
+      "inactivityReminder": {
+        "trigger": "last_session > 3 days",
+        "message": "¡Tus territorios te extrañan! Vuelve y defiende tu reino 👑"
+      },
+      "weeklyStats": {
+        "trigger": "weekly",
+        "day": "sunday",
+        "time": "18:00",
+        "message": "Resumen semanal: {territoriesConquered} territorios, {xpEarned} XP ganados"
+      }
+    },
+    "analytics": {
+      "trackingEvents": [
+        "notification_sent",
+        "notification_opened",
+        "notification_dismissed",
+        "action_button_clicked"
+      ],
+      "conversionGoals": [
+        "territory_conquered_after_notification",
+        "premium_purchased_after_notification",
+        "clan_joined_after_notification"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "mapboxIntegration": {
+    "service": "Mapbox",
+    "plan": "Free Tier",
+    "limits": {
+      "monthlyRequests": 50000,
+      "dailyRequests": 1667,
+      "rateLimitPerSecond": 600
+    },
+    "apiEndpoints": {
+      "mapTiles": "https://api.mapbox.com/styles/v1/{username}/{style_id}/tiles/{z}/{x}/{y}",
+      "geocoding": "https://api.mapbox.com/geocoding/v5/mapbox.places/{query}.json",
+      "directions": "https://api.mapbox.com/directions/v5/mapbox/{profile}/{coordinates}"
+    },
+    "configuration": {
+      "accessToken": "YOUR_MAPBOX_ACCESS_TOKEN",
+      "defaultStyle": "mapbox://styles/mapbox/streets-v11",
+      "customStyles": {
+        "trbDark": "mapbox://styles/trb/dark-territory-style",
+        "trbLight": "mapbox://styles/trb/light-territory-style"
+      },
+      "defaultZoom": 15,
+      "maxZoom": 20,
+      "minZoom": 10
+    },
+    "flutterFlowIntegration": {
+      "plugin": "mapbox_gl",
+      "customActions": [
+        {
+          "name": "initializeMapbox",
+          "description": "Inicializa el mapa con configuración TRB",
+          "parameters": [
+            "accessToken: String",
+            "styleUrl: String",
+            "initialLocation: LatLng"
+          ]
+        },
+        {
+          "name": "addTerritoryPolygon",
+          "description": "Añade polígono de territorio al mapa",
+          "parameters": [
+            "coordinates: List<LatLng>",
+            "fillColor: String",
+            "strokeColor: String",
+            "territoryId: String"
+          ]
+        },
+        {
+          "name": "updateUserLocation",
+          "description": "Actualiza posición del usuario en tiempo real",
+          "parameters": [
+            "location: LatLng",
+            "accuracy: double",
+            "speed: double"
+          ]
+        }
+      ]
+    },
+    "territoryVisualization": {
+      "polygonStyles": {
+        "conquered": {
+          "fillColor": "#4CAF50",
+          "fillOpacity": 0.3,
+          "strokeColor": "#2E7D32",
+          "strokeWidth": 2
+        },
+        "contested": {
+          "fillColor": "#FF9800",
+          "fillOpacity": 0.3,
+          "strokeColor": "#E65100",
+          "strokeWidth": 2
+        },
+        "neutral": {
+          "fillColor": "#9E9E9E",
+          "fillOpacity": 0.2,
+          "strokeColor": "#424242",
+          "strokeWidth": 1
+        }
+      },
+      "userMarker": {
+        "icon": "custom-runner-icon",
+        "size": 30,
+        "color": "#0033A0"
+      }
+    }
+  }
+}

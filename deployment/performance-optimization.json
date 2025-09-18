@@ -1,0 +1,420 @@
+{
+  "performanceOptimization": {
+    "geoJsonPreprocessing": {
+      "description": "Preprocesamiento de tiles GeoJSON para Mapbox",
+      "implementation": {
+        "tileGeneration": {
+          "tool": "tippecanoe",
+          "maxZoom": 18,
+          "minZoom": 10,
+          "simplification": "auto",
+          "bufferSize": 64,
+          "outputFormat": "mbtiles"
+        },
+        "territoryTiles": {
+          "source": "territories.geojson",
+          "output": "territories.mbtiles",
+          "properties": [
+            "territory_id",
+            "owner_id",
+            "state",
+            "xp_value",
+            "difficulty"
+          ],
+          "clustering": {
+            "enabled": true,
+            "maxZoom": 14,
+            "radius": 50
+          }
+        },
+        "islandTiles": {
+          "source": "islands.geojson",
+          "output": "islands.mbtiles",
+          "properties": [
+            "island_id",
+            "name",
+            "unlock_status",
+            "active_users"
+          ]
+        },
+        "preprocessing": {
+          "script": "scripts/preprocess_geojson.sh",
+          "schedule": "daily",
+          "automation": {
+            "trigger": "territory_data_update",
+            "cloudFunction": "preprocessTerritoryTiles"
+          }
+        }
+      },
+      "flutterFlowIntegration": {
+        "mapboxTilesets": {
+          "territories": "mapbox://trb.territories",
+          "islands": "mapbox://trb.islands",
+          "userPaths": "mapbox://trb.user-paths"
+        },
+        "customActions": [
+          {
+            "name": "loadOptimizedTerritories",
+            "description": "Carga territorios optimizados según zoom level",
+            "parameters": [
+              "zoomLevel: int",
+              "bounds: LatLngBounds"
+            ],
+            "implementation": "Load appropriate tile level based on zoom"
+          }
+        ]
+      }
+    },
+    "lazyLoading": {
+      "description": "Carga perezosa de componentes y pantallas",
+      "implementation": {
+        "screenLazyLoading": {
+          "mapGameplayScreen": {
+            "loadOnDemand": true,
+            "preloadDistance": 1000,
+            "cacheStrategy": "lru",
+            "maxCacheSize": "50MB"
+          },
+          "healthScreen": {
+            "loadOnDemand": true,
+            "preloadTrigger": "tab_hover",
+            "dataFetchStrategy": "incremental"
+          },
+          "leaderboardScreen": {
+            "loadOnDemand": true,
+            "virtualScrolling": true,
+            "itemsPerPage": 50
+          }
+        },
+        "assetLazyLoading": {
+          "riveAnimations": {
+            "loadOnTrigger": true,
+            "preloadCritical": [
+              "conquest_badge.riv",
+              "xp_progress.riv"
+            ],
+            "cacheStrategy": "memory",
+            "maxCacheSize": "20MB"
+          },
+          "images": {
+            "thumbnailFirst": true,
+            "progressiveLoading": true,
+            "webpSupport": true,
+            "compressionLevel": "high"
+          },
+          "sounds": {
+            "loadOnDemand": true,
+            "preloadCritical": [
+              "conquest_success.wav",
+              "notification.wav"
+            ],
+            "compressionFormat": "opus"
+          }
+        },
+        "dataLazyLoading": {
+          "territories": {
+            "viewportBased": true,
+            "bufferRadius": 2000,
+            "levelOfDetail": {
+              "zoom_10_12": "simplified",
+              "zoom_13_15": "medium",
+              "zoom_16_18": "detailed"
+            }
+          },
+          "userActivities": {
+            "pagination": true,
+            "pageSize": 20,
+            "infiniteScroll": true,
+            "cachePages": 3
+          },
+          "clanMessages": {
+            "realTimeLimit": 50,
+            "historicalPagination": true,
+            "messagePreloading": 10
+          }
+        }
+      },
+      "flutterFlowImplementation": {
+        "widgets": [
+          {
+            "name": "LazyMapWidget",
+            "description": "Mapa con carga perezosa de territorios",
+            "implementation": "Custom widget with viewport-based loading"
+          },
+          {
+            "name": "LazyListView",
+            "description": "Lista con scroll infinito y carga perezosa",
+            "implementation": "ListView.builder with pagination"
+          }
+        ],
+        "customActions": [
+          {
+            "name": "preloadCriticalAssets",
+            "description": "Precarga assets críticos en splash screen",
+            "assets": [
+              "conquest_badge.riv",
+              "xp_progress.riv",
+              "button_primary.png",
+              "conquest_success.wav"
+            ]
+          }
+        ]
+      }
+    },
+    "offlineCaching": {
+      "description": "Sistema de caché offline con AsyncStorage",
+      "implementation": {
+        "cacheStrategy": {
+          "userProfile": {
+            "storage": "secure_storage",
+            "ttl": "7 days",
+            "syncStrategy": "background_sync"
+          },
+          "territories": {
+            "storage": "async_storage",
+            "ttl": "1 hour",
+            "maxSize": "10MB",
+            "compressionEnabled": true
+          },
+          "mapTiles": {
+            "storage": "file_system",
+            "ttl": "30 days",
+            "maxSize": "100MB",
+            "cleanupStrategy": "lru"
+          },
+          "userActivities": {
+            "storage": "sqlite",
+            "ttl": "30 days",
+            "maxRecords": 1000,
+            "indexing": ["date", "activity_type"]
+          },
+          "clanMessages": {
+            "storage": "async_storage",
+            "ttl": "7 days",
+            "maxMessages": 500,
+            "compressionEnabled": true
+          }
+        },
+        "syncStrategies": {
+          "backgroundSync": {
+            "enabled": true,
+            "interval": "15 minutes",
+            "wifiOnly": false,
+            "batteryOptimized": true
+          },
+          "conflictResolution": {
+            "strategy": "last_write_wins",
+            "timestampBased": true,
+            "userPromptOnConflict": false
+          },
+          "deltaSync": {
+            "enabled": true,
+            "chunkSize": "1MB",
+            "compressionEnabled": true
+          }
+        },
+        "offlineCapabilities": {
+          "mapViewing": {
+            "cachedTiles": true,
+            "lastKnownTerritories": true,
+            "offlineNavigation": "basic"
+          },
+          "dataEntry": {
+            "queuedOperations": true,
+            "localValidation": true,
+            "syncOnReconnect": true
+          },
+          "socialFeatures": {
+            "readCachedMessages": true,
+            "queueOutgoingMessages": true,
+            "offlineLeaderboards": "last_known"
+          }
+        }
+      },
+      "flutterFlowImplementation": {
+        "plugins": [
+          "shared_preferences",
+          "flutter_secure_storage",
+          "sqflite",
+          "connectivity_plus",
+          "workmanager"
+        ],
+        "customActions": [
+          {
+            "name": "cacheUserData",
+            "description": "Cachea datos del usuario localmente",
+            "parameters": [
+              "userData: UserModel",
+              "cacheKey: String"
+            ],
+            "implementation": "Store in secure storage with encryption"
+          },
+          {
+            "name": "syncOfflineData",
+            "description": "Sincroniza datos offline cuando hay conexión",
+            "parameters": [],
+            "implementation": "Background sync with conflict resolution"
+          },
+          {
+            "name": "getCachedTerritories",
+            "description": "Obtiene territorios desde caché local",
+            "parameters": [
+              "bounds: LatLngBounds"
+            ],
+            "returnType": "List<Territory>",
+            "implementation": "Query local SQLite database"
+          }
+        ]
+      }
+    },
+    "memoryOptimization": {
+      "description": "Optimización de uso de memoria",
+      "strategies": {
+        "imageOptimization": {
+          "caching": {
+            "maxCacheSize": "50MB",
+            "cacheStrategy": "lru",
+            "memoryCache": "25MB",
+            "diskCache": "25MB"
+          },
+          "compression": {
+            "format": "webp",
+            "quality": 85,
+            "progressiveLoading": true
+          },
+          "resizing": {
+            "devicePixelRatio": true,
+            "multipleResolutions": true,
+            "dynamicResizing": true
+          }
+        },
+        "widgetOptimization": {
+          "listViewOptimization": {
+            "itemExtent": "fixed_where_possible",
+            "cacheExtent": 500,
+            "addAutomaticKeepAlives": false,
+            "addRepaintBoundaries": true
+          },
+          "animationOptimization": {
+            "disposeControllers": true,
+            "useAnimatedBuilder": true,
+            "avoidRebuildingWidgets": true
+          }
+        },
+        "dataStructureOptimization": {
+          "useImmutableData": true,
+          "efficientCollections": true,
+          "memoryPooling": true,
+          "garbageCollectionOptimization": true
+        }
+      }
+    },
+    "networkOptimization": {
+      "description": "Optimización de red y APIs",
+      "strategies": {
+        "requestOptimization": {
+          "batching": {
+            "enabled": true,
+            "maxBatchSize": 10,
+            "batchTimeout": "2 seconds"
+          },
+          "compression": {
+            "gzip": true,
+            "requestCompression": true,
+            "responseCompression": true
+          },
+          "caching": {
+            "httpCache": true,
+            "cacheHeaders": true,
+            "etag": true,
+            "lastModified": true
+          }
+        },
+        "apiOptimization": {
+          "graphql": {
+            "enabled": false,
+            "reason": "Using REST APIs for simplicity"
+          },
+          "restOptimization": {
+            "fieldSelection": true,
+            "pagination": true,
+            "filtering": true,
+            "sorting": "server_side"
+          },
+          "realTimeOptimization": {
+            "connectionPooling": true,
+            "heartbeat": "30 seconds",
+            "reconnectionStrategy": "exponential_backoff"
+          }
+        }
+      }
+    },
+    "buildOptimization": {
+      "description": "Optimización del build y bundle",
+      "strategies": {
+        "codeOptimization": {
+          "treeShaking": true,
+          "minification": true,
+          "obfuscation": "production_only",
+          "splitDebugInfo": true
+        },
+        "assetOptimization": {
+          "imageCompression": true,
+          "fontSubsetting": true,
+          "unusedAssetRemoval": true,
+          "assetBundling": "optimized"
+        },
+        "bundleOptimization": {
+          "appBundleFormat": true,
+          "dynamicFeatures": false,
+          "compressionLevel": "maximum"
+        }
+      }
+    },
+    "monitoringAndProfiling": {
+      "description": "Monitoreo y profiling de rendimiento",
+      "tools": {
+        "flutterPerformance": {
+          "enabled": true,
+          "profileMode": "development_only",
+          "customTraces": [
+            "map_load_time",
+            "territory_calculation",
+            "animation_performance"
+          ]
+        },
+        "firebasePerformance": {
+          "enabled": true,
+          "automaticTraces": true,
+          "customTraces": [
+            "user_authentication",
+            "data_sync",
+            "offline_sync"
+          ]
+        },
+        "crashlytics": {
+          "enabled": true,
+          "performanceMonitoring": true,
+          "customKeys": [
+            "user_role",
+            "premium_status",
+            "device_type"
+          ]
+        }
+      },
+      "alerts": {
+        "performanceThresholds": {
+          "appStartTime": "3 seconds",
+          "mapLoadTime": "2 seconds",
+          "apiResponseTime": "1 second",
+          "memoryUsage": "150MB"
+        },
+        "notificationChannels": [
+          "slack",
+          "email",
+          "pagerduty"
+        ]
+      }
+    }
+  }
+}

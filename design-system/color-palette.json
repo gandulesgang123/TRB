@@ -1,0 +1,40 @@
+{
+  "colorPalette": {
+    "primary": {
+      "main": "#0033A0",
+      "light": "#3366CC",
+      "dark": "#002080",
+      "contrast": "#FFFFFF"
+    },
+    "secondary": {
+      "main": "#FFD700",
+      "light": "#FFEB3B",
+      "dark": "#FFC107",
+      "contrast": "#000000"
+    },
+    "neutral": {
+      "white": "#FFFFFF",
+      "lightGray": "#F2F2F2",
+      "mediumGray": "#CCCCCC",
+      "darkGray": "#666666",
+      "black": "#000000"
+    },
+    "semantic": {
+      "success": "#4CAF50",
+      "warning": "#FF9800",
+      "error": "#F44336",
+      "info": "#2196F3"
+    },
+    "territory": {
+      "conquered": "#4CAF50",
+      "contested": "#FF9800",
+      "neutral": "#9E9E9E",
+      "enemy": "#F44336"
+    }
+  },
+  "gradients": {
+    "primaryGradient": "linear-gradient(135deg, #0033A0 0%, #3366CC 100%)",
+    "secondaryGradient": "linear-gradient(135deg, #FFD700 0%, #FFC107 100%)",
+    "territoryGradient": "linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%)"
+  }
+}

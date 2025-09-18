@@ -1,0 +1,75 @@
+{
+  "typography": {
+    "fontFamilies": {
+      "primary": "Montserrat",
+      "secondary": "Roboto"
+    },
+    "textStyles": {
+      "h1": {
+        "fontFamily": "Montserrat",
+        "fontWeight": "700",
+        "fontSize": "32px",
+        "lineHeight": "40px",
+        "letterSpacing": "-0.5px"
+      },
+      "h2": {
+        "fontFamily": "Montserrat",
+        "fontWeight": "700",
+        "fontSize": "28px",
+        "lineHeight": "36px",
+        "letterSpacing": "-0.25px"
+      },
+      "h3": {
+        "fontFamily": "Montserrat",
+        "fontWeight": "600",
+        "fontSize": "24px",
+        "lineHeight": "32px",
+        "letterSpacing": "0px"
+      },
+      "h4": {
+        "fontFamily": "Montserrat",
+        "fontWeight": "600",
+        "fontSize": "20px",
+        "lineHeight": "28px",
+        "letterSpacing": "0.15px"
+      },
+      "body1": {
+        "fontFamily": "Roboto",
+        "fontWeight": "400",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "letterSpacing": "0.15px"
+      },
+      "body2": {
+        "fontFamily": "Roboto",
+        "fontWeight": "400",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "letterSpacing": "0.25px"
+      },
+      "button": {
+        "fontFamily": "Montserrat",
+        "fontWeight": "600",
+        "fontSize": "14px",
+        "lineHeight": "16px",
+        "letterSpacing": "1.25px",
+        "textTransform": "uppercase"
+      },
+      "caption": {
+        "fontFamily": "Roboto",
+        "fontWeight": "400",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.4px"
+      },
+      "overline": {
+        "fontFamily": "Roboto",
+        "fontWeight": "500",
+        "fontSize": "10px",
+        "lineHeight": "16px",
+        "letterSpacing": "1.5px",
+        "textTransform": "uppercase"
+      }
+    }
+  }
+}
